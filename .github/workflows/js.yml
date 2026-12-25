@@ -38,7 +38,7 @@ jobs:
           fi
       - run: npm ci --no-audit --no-fund
         working-directory: bindings/js
-      - run: node --test test/
+      - run: node --test test/*.test.mjs
         working-directory: bindings/js
       - name: Démonstration assemblée par esbuild
         if: hashFiles('data/build/bj/units.json') != ''
