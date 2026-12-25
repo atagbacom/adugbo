@@ -30,3 +30,10 @@
   - seulement 77 quartiers à Cotonou ;
   - pas de population sous la commune (#11) ;
   - pas de catégories de communes ni de chefs-lieux (#12).
+
+## 25 décembre 2026 — moteur Rust
+
+- Crate `adugbo` (`core/`) : chargement, navigation, recherche, GPS, rattachement, adresses. Dépendances : `serde`, `serde_json`, `unicode-normalization`, `regex-lite`. Le point dans le polygone et la distance de Levenshtein sont écrits à la main.
+- Sur le Bénin : chargement en environ 0,2 s, recherche en environ 2 ms (15 ms avant le calcul sur les octets), `locate` en moins de 0,3 ms.
+- Les **23 cas partagés** passent. En CI, ils tourneront sur les données publiées (`donnees-bj-*`, archive `make archive`). Tant qu'il n'y a pas de publication, ils sont ignorés avec un avertissement.
+- Essais de rattachement de lignes « façon Excel » : majuscules, absence d'accents, niveaux manquants, « Porto Novo » sans tiret, tous rattachés. Une ligne incohérente (Godomey placé dans Cotonou) est signalée et expliquée.

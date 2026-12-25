@@ -4,7 +4,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 
 *Àdúgbò* : le quartier, le voisinage (yoruba). Un projet open source d'[Àtagbà](https://atagba.com).
 
-> **État : en construction.** La première étape, les données du Bénin, est en cours. Le moteur et les paquets ne sont pas encore publiés.
+> **État : en construction.** Les données du Bénin (version 2026.12.0) et le moteur Rust sont faits et testés. Les paquets Python, JavaScript, PHP et Django ne sont pas encore publiés.
 
 ## Ce que fournit Adugbo
 
@@ -27,7 +27,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 ```
 spec/          la référence commune : format des données, fonctions, cas de test partagés
 data/          la fabrication des données (Python) : sources → pipeline → build/
-core/          le moteur Rust                                   (à venir)
+core/          le moteur Rust
 bindings/      python/ (PyO3), js/ (WebAssembly), php/           (à venir)
 server/        serveur HTTP en Rust (axum)                       (à venir)
 integrations/  react/, django/                                   (à venir)
@@ -41,10 +41,11 @@ python3 -m venv .venv
 .venv/bin/pip install -r data/pipeline/requirements.txt
 # placer les sources dans data/sources/ (voir data/SOURCES.md)
 make donnees PAYS=bj      # → data/build/bj/
-make tests
+make tests                # pipeline (pytest) et moteur (cargo test)
+make archive              # archive à joindre à la publication donnees-bj-<version>
 ```
 
-Le pipeline produit dans `data/build/bj/` les fichiers `units.json`, `places.json`, `boundaries.geojson`, `bj.sqlite`, `metadata.json` et `RAPPORT.md` (le contrôle qualité : ce qui a été réparé, ce qui manque).
+Le pipeline produit dans `data/build/bj/` les fichiers `country.json`, `units.json`, `places.json`, `boundaries.geojson`, `bj.sqlite`, `metadata.json` et `RAPPORT.md` (le contrôle qualité : ce qui a été réparé, ce qui manque).
 
 ## Licences
 
