@@ -5,8 +5,12 @@
 #                                      l'archive adugbo-bj-2026.12.0.tar.gz jointe à la release
 #
 # Aucun jeton : PyPI fait confiance à ce fichier (« trusted publishing ») pour le dépôt
-# atagbacom/adugbo, fichier publier.yml, environnement « pypi ». L'environnement demande
-# une approbation : rien ne part sans un clic dans l'onglet Actions.
+# atagbacom/adugbo, fichier publier.yml, environnement « pypi » (moteur) ou « pypi-donnees »
+# (données). Chaque environnement demande une approbation : rien ne part sans un clic
+# dans l'onglet Actions.
+#
+# Relancer une release avec la version actuelle de ce fichier : Actions → Publier →
+# Run workflow depuis main, en donnant le tag. Le code construit reste celui du tag.
 
 name: Publier
 
@@ -51,7 +55,7 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64, manylinux: auto }
           - { os: ubuntu-latest, target: aarch64, manylinux: auto }
-          - { os: macos-14, target: universal2-apple-darwin }
+          - { os: macos-latest, target: universal2-apple-darwin }
           - { os: windows-latest, target: x64 }
     runs-on: ${{ matrix.os }}
     steps:
