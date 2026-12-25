@@ -15,6 +15,7 @@
 //! ```
 
 pub mod model;
+pub mod search;
 pub mod text;
 
 use std::collections::{BTreeMap, HashMap};
@@ -22,6 +23,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 pub use model::{AddressRules, CountrySchema, LevelSchema, Metadata, Place, Unit};
+pub use search::{Hit, SearchOptions};
 
 /// Erreur de chargement des données.
 #[derive(Debug)]
@@ -67,6 +69,7 @@ pub struct Adugbo {
     children: HashMap<String, Vec<usize>>,
     places: Vec<Place>,
     countries: BTreeMap<String, CountryData>,
+    search_index: Vec<search::Entry>,
 }
 
 fn parse<T: serde::de::DeserializeOwned>(nom: &str, texte: &str) -> Result<T> {
@@ -168,11 +171,10 @@ impl Adugbo {
         Ok(())
     }
 
-    // Prolongés dans les modules recherche et GPS.
+    // Prolongé dans le module GPS.
     fn load_boundaries(&mut self, _geojson: &str) -> Result<()> {
         Ok(())
     }
-    fn rebuild_search_index(&mut self) {}
 
     /// Pays chargés (codes ISO à deux lettres, en minuscules).
     pub fn countries(&self) -> Vec<&str> {

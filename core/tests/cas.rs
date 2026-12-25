@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use adugbo::Adugbo;
+use adugbo::{Adugbo, SearchOptions};
 use serde_json::{json, Value};
 
 fn racine() -> PathBuf {
@@ -16,8 +16,24 @@ fn codes(v: Vec<&adugbo::Unit>) -> Value {
     json!({ "codes": v.iter().map(|u| u.code.as_str()).collect::<Vec<_>>() })
 }
 
+fn options_recherche(o: &Value) -> SearchOptions {
+    SearchOptions {
+        level: o.get("level").and_then(Value::as_u64).map(|l| l as u8),
+        within: o.get("within").and_then(Value::as_str).map(String::from),
+        limit: 20,
+        ..Default::default()
+    }
+}
+
 /// Exécute un cas ; `None` si l'appel n'est pas encore pris en charge.
-fn executer(a: &Adugbo, call: &str, args: &[Value], _options: &Value) -> Option<Value> {
+/// `expect` sert à choisir la forme de la réponse (premier résultat, ou présence d'une liste).
+fn executer(
+    a: &Adugbo,
+    call: &str,
+    args: &[Value],
+    options: &Value,
+    expect: &Value,
+) -> Option<Value> {
     let s = |i: usize| args[i].as_str().unwrap();
     Some(match call {
         "get" => match a.get(s(0)) {
@@ -29,6 +45,22 @@ fn executer(a: &Adugbo, call: &str, args: &[Value], _options: &Value) -> Option<
         "ancestors" => codes(a.ancestors(s(0))),
         "breadcrumb" => json!(a.breadcrumb(s(0))),
         "level" => json!({ "count": a.level(s(0), args[1].as_u64().unwrap() as u8).len() }),
+        "search" => {
+            let hits = a.search(s(0), &options_recherche(options));
+            let trouves: Vec<&str> = hits.iter().map(|h| h.unit.code.as_str()).collect();
+            let mut r = serde_json::Map::new();
+            if expect.get("first").is_some() {
+                r.insert("first".into(), json!(trouves.first()));
+            }
+            if let Some(liste) = expect.get("contains").and_then(Value::as_array) {
+                let presents: Vec<&Value> = liste
+                    .iter()
+                    .filter(|c| trouves.contains(&c.as_str().unwrap()))
+                    .collect();
+                r.insert("contains".into(), json!(presents));
+            }
+            Value::Object(r)
+        }
         _ => return None,
     })
 }
@@ -52,7 +84,13 @@ fn cas_partages() {
         let id = c["id"].as_str().unwrap();
         let args = c["args"].as_array().unwrap();
         let options = c.get("options").cloned().unwrap_or(Value::Null);
-        match executer(&a, c["call"].as_str().unwrap(), args, &options) {
+        match executer(
+            &a,
+            c["call"].as_str().unwrap(),
+            args,
+            &options,
+            &c["expect"],
+        ) {
             None => non_pris.push(id.to_string()),
             Some(obtenu) => {
                 if obtenu != c["expect"] {
