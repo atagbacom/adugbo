@@ -23,13 +23,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh release list --limit 50 --json tagName -q '.[].tagName' | grep '^donnees-bj-' | head -n 1 || true)
-          if [ -n "$tag" ]; then
-            gh release download "$tag" --pattern 'adugbo-bj-*.tar.gz' --dir "$RUNNER_TEMP"
+          if [ -n "$tag" ] && gh release download "$tag" --pattern 'adugbo-bj-*.tar.gz' --dir "$RUNNER_TEMP"; then
             mkdir -p data/build
             tar -xzf "$RUNNER_TEMP"/adugbo-bj-*.tar.gz -C data/build
             echo "ADUGBO_CAS_COMPLETS=1" >> "$GITHUB_ENV"
             echo "Données : $tag"
           else
-            echo "::warning::aucune publication donnees-bj-* : cas partagés ignorés"
+            echo "::warning::aucune archive adugbo-bj-*.tar.gz dans les publications donnees-bj-* : cas partagés ignorés"
           fi
       - run: cargo test
