@@ -1,6 +1,12 @@
 # Fonctions du moteur Adugbo
 
-C'est la référence commune à toutes les versions (Rust, Python, JavaScript, PHP). Une fonction porte le même nom partout, adapté seulement aux conventions de chaque langue (`ancestors` en Rust et en Python, `ancestors` en JavaScript, `ancestors()` en PHP).
+C'est la référence commune à toutes les versions (Rust, Python, JavaScript, PHP). Une fonction porte le même nom partout, adapté seulement aux conventions de chaque langue.
+
+Conventions communes :
+- **les coordonnées s'écrivent dans l'ordre (latitude, longitude)** dans les appels, alors que les fichiers GeoJSON sont en [longitude, latitude] ;
+- **`match` s'appelle `match_name` en Rust**, où `match` est un mot réservé.
+
+État dans le moteur Rust : toutes les fonctions V1 des sections 1 à 9 sont faites. Les statistiques et les exports (sections 10 et 11) suivront avec les paquets.
 
 **V1** = première version publiée. **Plus tard** = prévu ensuite.
 
