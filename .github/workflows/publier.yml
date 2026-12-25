@@ -1,0 +1,167 @@
+# Publication sur PyPI, déclenchée par une release GitHub.
+#
+#   release « v0.1.0 »               → atagba-adugbo 0.1.0 (moteur, une roue par système)
+#   release « donnees-bj-2026.12.0 » → atagba-adugbo-bj 2026.12.0, fabriqué depuis
+#                                      l'archive adugbo-bj-2026.12.0.tar.gz jointe à la release
+#
+# Aucun jeton : PyPI fait confiance à ce fichier (« trusted publishing ») pour le dépôt
+# atagbacom/adugbo, fichier publier.yml, environnement « pypi ». L'environnement demande
+# une approbation : rien ne part sans un clic dans l'onglet Actions.
+
+name: Publier
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag à publier (v0.1.0 ou donnees-bj-2026.12.0)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  # ---------------------------------------------------------------- moteur
+
+  verifier-version:
+    if: startsWith(github.event.release.tag_name || inputs.tag, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Le tag correspond à la version du code
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG, mais Cargo.toml dit $version"
+            exit 1
+          fi
+
+  roues:
+    needs: verifier-version
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { os: ubuntu-latest, target: aarch64, manylinux: auto }
+          - { os: macos-14, target: universal2-apple-darwin }
+          - { os: windows-latest, target: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist -m bindings/python/Cargo.toml
+      - name: La roue s'installe et répond
+        if: matrix.target != 'aarch64'
+        shell: bash
+        run: |
+          python -m pip install --no-index --find-links dist atagba-adugbo
+          python -c "from adugbo import Adugbo; a = Adugbo(); print(a, a.countries())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roue-${{ matrix.os }}-${{ matrix.target }}
+          path: dist/*.whl
+
+  sources:
+    needs: verifier-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist -m bindings/python/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources
+          path: dist/*.tar.gz
+
+  pypi-moteur:
+    needs: [roues, sources]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/atagba-adugbo/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # ---------------------------------------------------------------- données
+
+  paquet-donnees:
+    if: startsWith(github.event.release.tag_name || inputs.tag, 'donnees-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Archive jointe à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # donnees-bj-2026.12.0 → pays bj, version 2026.12.0
+          reste=${TAG#donnees-}
+          pays=${reste%%-*}
+          version=${reste#*-}
+          gh release download "$TAG" --pattern "adugbo-$pays-$version.tar.gz" --dir "$RUNNER_TEMP"
+          mkdir -p data/build
+          tar -xzf "$RUNNER_TEMP/adugbo-$pays-$version.tar.gz" -C data/build
+          lue=$(python -c "import json; print(json.load(open('data/build/$pays/metadata.json'))['data_version'])")
+          if [ "$lue" != "$version" ]; then
+            echo "::error::tag $TAG, mais l'archive contient la version $lue"
+            exit 1
+          fi
+          echo "PAYS=$pays" >> "$GITHUB_ENV"
+      - run: python bindings/python/donnees/paquet_donnees.py "data/build/$PAYS" --sortie dist
+      - name: Le paquet s'installe et se charge
+        run: |
+          pip install maturin
+          maturin build --release -m bindings/python/Cargo.toml --out roues
+          pip install roues/*.whl dist/*.whl
+          python -c "from adugbo import Adugbo; a = Adugbo('$PAYS'); print(a, a.data_version('$PAYS')['data_version'])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: donnees
+          path: dist/*.whl
+
+  pypi-donnees:
+    needs: paquet-donnees
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/atagba-adugbo-bj/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: donnees
+          path: dist
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
