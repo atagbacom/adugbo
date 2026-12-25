@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # abi3 : une seule roue pour toutes les versions ≥ 3.9 ; on vérifie les deux bouts.
-        python: ["3.9", "3.13"]
+        # abi3 : une seule roue pour toutes les versions ≥ 3.10 ; on vérifie les deux bouts.
+        python: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

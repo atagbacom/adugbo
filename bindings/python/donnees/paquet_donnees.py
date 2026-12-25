@@ -47,7 +47,7 @@ Author: Àtagbà
 Author-email: atagba.com@gmail.com
 License: ODbL-1.0
 Classifier: Topic :: Scientific/Engineering :: GIS
-Requires-Python: >=3.9
+Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 
 # atagba-adugbo-{pays}
