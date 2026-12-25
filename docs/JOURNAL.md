@@ -37,3 +37,11 @@
 - Sur le Bénin : chargement en environ 0,2 s, recherche en environ 2 ms (15 ms avant le calcul sur les octets), `locate` en moins de 0,3 ms.
 - Les **23 cas partagés** passent. En CI, ils tourneront sur les données publiées (`donnees-bj-*`, archive `make archive`). Tant qu'il n'y a pas de publication, ils sont ignorés avec un avertissement.
 - Essais de rattachement de lignes « façon Excel » : majuscules, absence d'accents, niveaux manquants, « Porto Novo » sans tiret, tous rattachés. Une ligne incohérente (Godomey placé dans Cotonou) est signalée et expliquée.
+
+## 25 décembre 2026 — paquet Python
+
+- `atagba-adugbo` (`bindings/python/`) : le moteur Rust compilé avec PyO3, en **une seule roue pour Python 3.9 et plus** (abi3, 0,7 Mo). Toutes les fonctions renvoient des dictionnaires et des listes. S'y ajoutent `Adugbo("bj")` (chargement depuis le paquet de données), `match_hierarchy` sur une liste ou un dictionnaire, l'export GeoJSON / GeoPandas, la commande `adugbo` (`search`, `locate`, `match` sur CSV ou XLSX) et l'accesseur pandas `df.adugbo`.
+- `atagba-adugbo-bj` : les données en paquet séparé, versionné comme elles (`2026.12.0`), **0,5 Mo** compressé. La roue est écrite par un script sans dépendance (`bindings/python/donnees/paquet_donnees.py`), donc reproductible et sans téléchargement.
+- 45 tests : le pays fictif Zédie, les 23 cas partagés sur le Bénin (mêmes réponses que le moteur Rust), la commande sur CSV à point-virgule et sur Excel, pandas et GeoPandas.
+- À faire avant la publication sur PyPI : des roues `manylinux` (la roue construite ici exige glibc 2.34), macOS et Windows, construites en CI avec `maturin-action`.
+
