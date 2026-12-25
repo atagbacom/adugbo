@@ -1,12 +1,14 @@
-# Publication sur PyPI, déclenchée par une release GitHub.
+# Publication sur PyPI et npm, déclenchée par une release GitHub.
 #
 #   release « v0.1.0 »               → atagba-adugbo 0.1.0 (moteur, une roue par système)
-#   release « donnees-bj-2026.12.0 » → atagba-adugbo-bj 2026.12.0, fabriqué depuis
-#                                      l'archive adugbo-bj-2026.12.0.tar.gz jointe à la release
+#                                      @atagba/adugbo-core, @atagba/adugbo-react, @atagba/adugbo 0.1.0
+#   release « donnees-bj-2026.12.0 » → atagba-adugbo-bj et @atagba/adugbo-bj 2026.12.0, fabriqués
+#                                      depuis l'archive adugbo-bj-2026.12.0.tar.gz jointe à la release
 #
 # Aucun jeton : PyPI fait confiance à ce fichier (« trusted publishing ») pour le dépôt
 # atagbacom/adugbo, fichier publier.yml, environnement « pypi » (moteur) ou « pypi-donnees »
-# (données). Chaque environnement demande une approbation : rien ne part sans un clic
+# (données), et npm de même avec l'environnement « npm ». Une version déjà présente sur
+# npm est sautée, pas refusée. Chaque environnement demande une approbation : rien ne part sans un clic
 # dans l'onglet Actions.
 #
 # Relancer une release avec la version actuelle de ce fichier : Actions → Publier →
@@ -46,6 +48,13 @@ jobs:
             echo "::error::tag $TAG, mais Cargo.toml dit $version"
             exit 1
           fi
+          for p in core react adugbo; do
+            v=$(node -p "require('./bindings/js/$p/package.json').version")
+            if [ "v$v" != "$TAG" ]; then
+              echo "::error::tag $TAG, mais bindings/js/$p/package.json dit $v"
+              exit 1
+            fi
+          done
 
   roues:
     needs: verifier-version
@@ -78,7 +87,7 @@ jobs:
           python -c "from adugbo import Adugbo; a = Adugbo(); print(a, a.countries())"
       - uses: actions/upload-artifact@v4
         with:
-          name: roue-${{ matrix.os }}-${{ matrix.target }}
+          name: python-roue-${{ matrix.os }}-${{ matrix.target }}
           path: dist/*.whl
 
   sources:
@@ -94,7 +103,7 @@ jobs:
           args: --out dist -m bindings/python/Cargo.toml
       - uses: actions/upload-artifact@v4
         with:
-          name: sources
+          name: python-sources
           path: dist/*.tar.gz
 
   pypi-moteur:
@@ -108,10 +117,73 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: python-*
           path: dist
           merge-multiple: true
       - run: ls -l dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  paquets-npm:
+    needs: verifier-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: make js
+      - run: npm ci --no-audit --no-fund
+        working-directory: bindings/js
+      - name: Tests (sans les données, qui viennent de leur propre release)
+        run: node --test test/*.test.mjs
+        working-directory: bindings/js
+      - name: Archives npm
+        run: |
+          mkdir -p npm
+          for p in core react adugbo; do
+            (cd bindings/js/$p && npm pack --pack-destination ../../../npm)
+          done
+          ls -l npm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-moteur
+          path: npm/*.tgz
+
+  npm-moteur:
+    needs: [paquets-npm, pypi-moteur]
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/org/atagba
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-moteur
+          path: npm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+      # La publication de confiance (OIDC) demande npm 11.5.1 ou plus.
+      - run: npm install -g npm@latest
+      # Le cœur d'abord : @atagba/adugbo en dépend.
+      - name: Publier (une version déjà sur npm est sautée)
+        run: |
+          for f in npm/atagba-adugbo-core-*.tgz npm/atagba-adugbo-react-*.tgz npm/atagba-adugbo-[0-9]*.tgz; do
+            id=$(tar -xOzf "$f" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')
+            if npm view "$id" version >/dev/null 2>&1; then
+              echo "::notice::$id est déjà sur npm : sauté"
+            else
+              npm publish "$f" --access public
+            fi
+          done
 
   # ---------------------------------------------------------------- données
 
@@ -153,6 +225,19 @@ jobs:
         with:
           name: donnees
           path: dist/*.whl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Paquet npm des données
+        run: |
+          node bindings/js/donnees/paquet_donnees.mjs "data/build/$PAYS" --sortie npm-src
+          mkdir -p npm
+          (cd "npm-src/adugbo-$PAYS" && npm pack --pack-destination ../../npm)
+          ls -l npm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-donnees
+          path: npm/*.tgz
 
   pypi-donnees:
     needs: paquet-donnees
@@ -171,3 +256,32 @@ jobs:
           path: dist
       - run: ls -l dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm-donnees:
+    needs: [paquet-donnees, pypi-donnees]
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/org/atagba
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-donnees
+          path: npm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - name: Publier (une version déjà sur npm est sautée)
+        run: |
+          for f in npm/*.tgz; do
+            id=$(tar -xOzf "$f" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')
+            if npm view "$id" version >/dev/null 2>&1; then
+              echo "::notice::$id est déjà sur npm : sauté"
+            else
+              npm publish "$f" --access public
+            fi
+          done

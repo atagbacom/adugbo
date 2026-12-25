@@ -2,7 +2,7 @@ PAYS ?= bj
 VERSION ?= 2026.12.0
 PYTHON ?= .venv/bin/python
 
-.PHONY: env donnees essai python paquet-donnees js paquet-npm demo-react tests archive nettoyer
+.PHONY: env donnees essai python paquet-donnees js paquet-npm archives-npm demo-react tests archive nettoyer
 
 env:  ## environnement Python du pipeline
 	python3 -m venv .venv
@@ -26,6 +26,12 @@ js:  ## compiler le moteur en WebAssembly → bindings/js/core/adugbo.wasm
 
 paquet-npm:  ## data/build/npm/adugbo-$(PAYS)/ (paquet @atagba/adugbo-$(PAYS))
 	node bindings/js/donnees/paquet_donnees.mjs data/build/$(PAYS)
+
+archives-npm: js paquet-npm  ## data/build/npm/archives/*.tgz : les 4 paquets npm, prêts pour npm publish
+	rm -rf data/build/npm/archives && mkdir -p data/build/npm/archives
+	for p in core react adugbo; do (cd bindings/js/$$p && npm pack --pack-destination ../../../data/build/npm/archives); done
+	cd data/build/npm/adugbo-$(PAYS) && npm pack --pack-destination ../archives
+	ls -l data/build/npm/archives
 
 demo-react:  ## démonstration du formulaire sur http://localhost:8765/ (après make js et make donnees)
 	cd bindings/js && npm install --no-audit --no-fund && node react/demo/construire.mjs --servir
