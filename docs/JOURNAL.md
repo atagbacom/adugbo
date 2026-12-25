@@ -10,3 +10,23 @@
   - Wikidata : 554 arrondissements, dont 517 avec des coordonnées, et des noms accentués.
   - OSM (Geofabrik) : 3 384 `village`, 1 584 `quarter`/`neighbourhood`/`suburb`, 9 448 `hamlet`. Presque aucun contour d'arrondissement. L'extrait déborde sur le Togo, le Burkina Faso et le Nigeria.
   - `arrondissements_osm.json` (ancienne requête Overpass) contenait en réalité des communes (`admin_level=6`). Non utilisé.
+
+## 25 décembre 2026 — première fabrication du Bénin (données 2026.12.0)
+
+| Niveau | Effectif | Source |
+|---|---|---|
+| Départements | 12 | OCHA (accents repris d'OSM : Ouémé) |
+| Communes | 77 | OCHA, noms accentués de Wikidata (Boukoumbé, Cobly, Akpro-Missérété…) |
+| Arrondissements | 546 | geoBoundaries, rattachés aux communes par recouvrement |
+| Villages et quartiers | 4 503 | OSM, non vérifiés (`verified: false`) |
+| Lieux-dits | 8 692 | OSM (hameaux, agglomérations…) |
+
+- **Noms abîmés : les 250 sont réparés.** 223 par correspondance exacte avec Wikidata (motif où « ? » = une ou deux lettres, ou numéro d'arrondissement), 19 par d'autres sources, signalés « à vérifier » dans le rapport (nom de la commune, Wikidata d'une autre commune, lieu OSM situé dans le contour, ressemblance confirmée par la position), et 8 à la main, chacun avec sa justification, dans `data/corrections/bj/noms.csv`.
+- **Arrondissements numérotés** : noms Wikidata (« 2e arrondissement de Cotonou », « Natitingou I »). Les contours OCHA et geoBoundaries ne coïncident pas à l'est de Cotonou : le 2e arrondissement tombait dans Sèmè-Kpodji. Il est maintenant rattaché à la commune qui a ce numéro.
+- **Fautes de geoBoundaries** (Tchaorou, Toucoutouna…) : le nom Wikidata est retenu, celui de geoBoundaries reste en alias. 16 cas listés dans le rapport.
+- **Codes stables** : 5 049 codes inscrits au registre. Une deuxième fabrication n'en crée aucun nouveau.
+- **Manques connus** :
+  - 4 503 villages et quartiers contre 5 290 annoncés (issue #13) ;
+  - seulement 77 quartiers à Cotonou ;
+  - pas de population sous la commune (#11) ;
+  - pas de catégories de communes ni de chefs-lieux (#12).
