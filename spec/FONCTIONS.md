@@ -4,7 +4,9 @@ C'est la référence commune à toutes les versions (Rust, Python, JavaScript, P
 
 Conventions communes :
 - **les coordonnées s'écrivent dans l'ordre (latitude, longitude)** dans les appels, alors que les fichiers GeoJSON sont en [longitude, latitude] ;
-- **`match` s'appelle `match_name` en Rust**, où `match` est un mot réservé.
+- **`match` s'appelle `match_name` en Rust**, où `match` est un mot réservé ;
+- **en JavaScript, les noms passent en camelCase** (`placesIn`, `matchHierarchy`, `withinRadius`) et les arguments facultatifs vont dans un objet (`search("godome", { level: 3 })`). Les objets renvoyés gardent les clés du format de données (`has_boundary`, `replaced_by`) ;
+- **le moteur s'appelle aussi en JSON** (`adugbo::api::call`) : le nom de la fonction ci-dessous et ses arguments nommés (`{"text": "godome", "level": 3}`). C'est ce qu'utilisent le module WebAssembly et le serveur HTTP. Les réponses ont la même forme dans toutes les langues.
 
 État dans le moteur Rust : toutes les fonctions V1 des sections 1 à 9 sont faites. Les statistiques et les exports (sections 10 et 11) suivront avec les paquets.
 
