@@ -1,0 +1,36 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "atagba-adugbo"
+description = "Découpage administratif jusqu'au village : navigation, recherche tolérante aux fautes, GPS vers lieu, rattachement de noms, adresses."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+authors = [{ name = "Àtagbà", email = "atagba.com@gmail.com" }]
+keywords = ["geocoding", "gazetteer", "administrative divisions", "benin", "address"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Natural Language :: French",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+bj = ["atagba-adugbo-bj>=2026.12"]
+all = ["atagba-adugbo-bj>=2026.12"]
+pandas = ["pandas>=1.5", "openpyxl>=3"]
+
+[project.scripts]
+adugbo = "adugbo.cli:main"
+
+[project.urls]
+Source = "https://github.com/atagbacom/adugbo"
+
+[tool.maturin]
+python-source = "python"
+module-name = "adugbo._adugbo"
+features = ["pyo3/extension-module"]
+exclude = ["**/__pycache__/**", "**/*.pyc"]
