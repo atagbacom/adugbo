@@ -6,6 +6,7 @@ Toutes les versions du moteur lisent exactement ces fichiers. Les schémas JSON 
 
 | Fichier | Contenu | Schéma |
 |---|---|---|
+| `country.json` | la configuration du pays, copie de `spec/pays/<pays>.json` | [`country.schema.json`](schemas/country.schema.json) |
 | `units.json` | tous les niveaux administratifs, du pays au village ou quartier, sans contours | [`unit.schema.json`](schemas/unit.schema.json) |
 | `places.json` | hameaux, lieux-dits, agglomérations : pas des niveaux officiels, mais utiles pour la recherche et le GPS | [`place.schema.json`](schemas/place.schema.json) |
 | `boundaries.geojson` | contours jusqu'à l'arrondissement ; propriétés `code`, `level`, `name` | GeoJSON (RFC 7946) |

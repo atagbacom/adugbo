@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     registre = Registre.ouvrir(RACINE / "data" / "registre" / f"{pays}.csv")
     fabrication = module.construire(args.sources / pays, registre,
                                     RACINE / "data" / "corrections" / pays / "noms.csv", config)
-    dossier = ecrire(fabrication, args.sortie, args.version)
+    dossier = ecrire(fabrication, args.sortie, args.version, config)
     if not args.sans_registre:
         registre.enregistrer()
     for k, v in fabrication.rapport.chiffres.items():

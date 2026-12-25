@@ -121,3 +121,9 @@ def test_metadata(units):
     assert meta["license"] == "ODbL-1.0"
     assert any("OpenStreetMap" in s["name"] for s in meta["sources"])
     assert meta["counts"]["niveau_3"] == 546
+
+
+def test_configuration_du_pays_jointe():
+    config = json.loads((BUILD / "country.json").read_text(encoding="utf-8"))
+    schema("country.schema.json").validate(config)
+    assert config["country"] == "bj"
