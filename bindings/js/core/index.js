@@ -19,7 +19,10 @@ let chargement = null;
 /** Lit une URL : le disque pour file:, fetch pour le reste. */
 async function lire(url, enTexte) {
   if (url.protocol === "file:") {
-    const { readFile } = await import(/* @vite-ignore */ "node:fs/promises");
+    // Nom dans une variable : les bundlers (webpack, Vite, esbuild) n'essaient pas
+    // d'embarquer ce module de Node dans une page web, où ce chemin ne sert jamais.
+    const fs = "node:fs/promises";
+    const { readFile } = await import(/* webpackIgnore: true */ /* @vite-ignore */ fs);
     return enTexte ? readFile(url, "utf8") : readFile(url);
   }
   const r = await fetch(url);
