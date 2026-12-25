@@ -6,15 +6,38 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./adugbo.wasm": "./adugbo.wasm"
   },
-  "files": ["index.js", "index.d.ts", "adugbo.wasm", "README.md"],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "adugbo.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=20" },
-  "keywords": ["geocoding", "gazetteer", "reverse-geocoding", "address", "benin", "webassembly"],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "geocoding",
+    "gazetteer",
+    "reverse-geocoding",
+    "address",
+    "benin",
+    "webassembly"
+  ],
   "license": "MIT OR Apache-2.0",
   "author": "Àtagbà <atagba.com@gmail.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/atagbacom/adugbo.git", "directory": "bindings/js/core" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atagbacom/adugbo.git",
+    "directory": "bindings/js/core"
+  },
   "homepage": "https://github.com/atagbacom/adugbo"
 }

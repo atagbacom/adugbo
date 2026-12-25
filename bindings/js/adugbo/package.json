@@ -5,16 +5,33 @@
   "type": "module",
   "main": "./index.js",
   "types": "./index.d.ts",
-  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
-  "files": ["index.js", "index.d.ts", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@atagba/adugbo-core": "^0.1.0",
     "@atagba/adugbo-bj": ">=2026.12.0"
   },
   "license": "MIT OR Apache-2.0",
   "author": "Àtagbà <atagba.com@gmail.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/atagbacom/adugbo.git", "directory": "bindings/js/adugbo" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atagbacom/adugbo.git",
+    "directory": "bindings/js/adugbo"
+  },
   "homepage": "https://github.com/atagbacom/adugbo"
 }

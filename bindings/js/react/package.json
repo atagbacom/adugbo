@@ -22,7 +22,9 @@
     "etat.js",
     "etat.d.ts",
     "style.css",
-    "README.md"
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
   ],
   "sideEffects": [
     "*.css"
