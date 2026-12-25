@@ -14,7 +14,9 @@
 //! assert_eq!(a.breadcrumb("BJ030104").unwrap(), "Atlantique > Abomey-Calavi > Godomey");
 //! ```
 
+pub mod address;
 pub mod geo;
+pub mod matching;
 pub mod model;
 pub mod search;
 pub mod text;
@@ -23,7 +25,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+pub use address::{Address, AddressLocation, HierarchyEntry, Issue, Severity, Style};
 pub use geo::{distance_m, BBox, Coord, Location, Nearby, Shape};
+pub use matching::{Confidence, HierarchyMatch, Match};
 pub use model::{AddressRules, CountrySchema, LevelSchema, Metadata, Place, Unit};
 pub use search::{Hit, SearchOptions};
 

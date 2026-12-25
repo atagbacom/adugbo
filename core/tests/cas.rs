@@ -3,6 +3,7 @@
 //! Ignorés si les données ne sont pas fabriquées (`make donnees`).
 //! Avec ADUGBO_CAS_COMPLETS=1 (CI), un appel non pris en charge fait échouer le test.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use adugbo::{Adugbo, SearchOptions};
@@ -57,6 +58,28 @@ fn executer(
                 json!({ "codes": niveaux, "nearest": l.nearest.map(|n| n.unit.code.as_str()) })
             }
         },
+        "normalize" => json!(a.normalize(
+            s(0),
+            options
+                .get("level")
+                .and_then(Value::as_u64)
+                .map(|l| l as u8)
+        )),
+        "match_hierarchy" => {
+            let niveaux: BTreeMap<u8, String> = args[0]
+                .as_object()
+                .unwrap()
+                .iter()
+                .map(|(k, v)| (k.parse().unwrap(), v.as_str().unwrap().to_string()))
+                .collect();
+            let m = a.match_hierarchy(&niveaux, None);
+            let mut r = serde_json::Map::new();
+            if expect.get("code").is_some() {
+                r.insert("code".into(), json!(m.code));
+            }
+            r.insert("consistent".into(), json!(m.consistent));
+            Value::Object(r)
+        }
         "search" => {
             let hits = a.search(s(0), &options_recherche(options));
             let trouves: Vec<&str> = hits.iter().map(|h| h.unit.code.as_str()).collect();
