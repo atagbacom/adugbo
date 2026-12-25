@@ -2,7 +2,7 @@ PAYS ?= bj
 VERSION ?= 2026.12.0
 PYTHON ?= .venv/bin/python
 
-.PHONY: env donnees essai python paquet-donnees js paquet-npm tests archive nettoyer
+.PHONY: env donnees essai python paquet-donnees js paquet-npm demo-react tests archive nettoyer
 
 env:  ## environnement Python du pipeline
 	python3 -m venv .venv
@@ -27,11 +27,14 @@ js:  ## compiler le moteur en WebAssembly → bindings/js/core/adugbo.wasm
 paquet-npm:  ## data/build/npm/adugbo-$(PAYS)/ (paquet @atagba/adugbo-$(PAYS))
 	node bindings/js/donnees/paquet_donnees.mjs data/build/$(PAYS)
 
+demo-react:  ## démonstration du formulaire sur http://localhost:8765/ (après make js et make donnees)
+	cd bindings/js && npm install --no-audit --no-fund && node react/demo/construire.mjs --servir
+
 tests:  ## pipeline (Python), moteur (Rust), paquets Python et JavaScript
 	$(PYTHON) -m pytest
 	PATH=$(HOME)/.cargo/bin:$$PATH PYO3_PYTHON=$(CURDIR)/$(PYTHON) cargo test --workspace
 	$(PYTHON) -m pytest bindings/python/tests
-	node --test bindings/js/test/
+	cd bindings/js && npm install --no-audit --no-fund --prefer-offline && node --test test/
 
 archive:  ## data/build/adugbo-$(PAYS)-$(VERSION).tar.gz, à joindre à la publication donnees-$(PAYS)-$(VERSION)
 	tar -C data/build -czf data/build/adugbo-$(PAYS)-$(VERSION).tar.gz $(PAYS)

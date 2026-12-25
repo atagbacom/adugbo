@@ -54,3 +54,13 @@
 - 35 tests avec `node:test`, sans aucune dépendance : le pays fictif, les 23 cas partagés, le chargement par HTTP (comme dans un navigateur), et les trois paquets assemblés comme après `npm install`.
 - Pas encore essayé dans un vrai navigateur ni avec un bundler (Vite, webpack). Ce sera fait avec le formulaire React (#22).
 
+## 25 décembre 2026 — formulaire d'adresse React
+
+- `@atagba/adugbo-react` : `<AdugboAddress />`, avec la recherche libre (homonymes distingués par leur chemin), les listes en cascade jusqu'au village, le bouton GPS, le point de repère et le téléphone vérifiés selon les règles du pays, et les erreurs en français. S'y ajoutent `useAdugbo(bj)` pour charger le moteur, `AdugboProvider`, et `useAdugboAddress` pour construire son propre affichage.
+- Écrit sans JSX : rien à compiler. La logique (`etat.js`) ne dépend pas de React.
+- **Niveau exigé par défaut : l'arrondissement**, pas le village. Il manque encore environ 800 villages et quartiers (#13), et un client ne doit pas rester bloqué parce que son village n'est pas dans la liste.
+- Tests : 12 de plus (logique seule, puis composant dans happy-dom avec de vrais événements : listes, clavier, GPS accepté, refusé ou hors du pays, valeur contrôlée). React ne signale aucun avertissement.
+- **Essai dans un vrai navigateur** : page de démonstration assemblée par esbuild et ouverte dans Firefox (sans fenêtre, capture d'écran). Le moteur, les données du Bénin et le formulaire fonctionnent.
+- Corrigé en route : la lecture des fichiers dans Node (`node:fs/promises`) aurait été refusée par webpack 5. Le nom du module est maintenant caché aux bundlers.
+- Dépendances de développement seulement (react, react-dom, happy-dom, esbuild : environ 8 Mo téléchargés). Node 20 au minimum, comme happy-dom ; Node 18 n'est plus maintenu.
+
