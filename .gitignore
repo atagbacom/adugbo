@@ -1,0 +1,18 @@
+# Environnements
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Sources brutes : volumineuses, téléchargées (voir data/SOURCES.md)
+data/sources/*
+!data/sources/README.md
+
+# Données fabriquées : publiées en release, pas dans l'historique
+data/build/
+
+# Rust, JS (à venir)
+target/
+node_modules/
+
+.DS_Store
