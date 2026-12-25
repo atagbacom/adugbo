@@ -16,9 +16,11 @@ def _json(chemin: Path, donnees) -> None:
     chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def ecrire(f: Fabrication, sortie: Path, version: str) -> Path:
+def ecrire(f: Fabrication, sortie: Path, version: str, config: dict) -> Path:
     dossier = sortie / f.country
     dossier.mkdir(parents=True, exist_ok=True)
+
+    _json(dossier / "country.json", config)
 
     _json(dossier / "units.json", f.units)
     _json(dossier / "places.json", f.places)

@@ -1,0 +1,11 @@
+{
+  "country": "zz", "name": "Zédie", "names": { "fr": "Zédie" },
+  "levels": [
+    { "level": 1, "kind": "departement", "label": "Département", "label_plural": "Départements", "has_boundary": true, "code_digits": 2 },
+    { "level": 2, "kind": "commune", "label": "Commune", "label_plural": "Communes", "has_boundary": true, "code_digits": 2 },
+    { "level": 3, "kind": "arrondissement", "label": "Arrondissement", "label_plural": "Arrondissements", "has_boundary": true, "code_digits": 2 },
+    { "level": 4, "kind": "village", "kinds": ["village", "quartier"], "label": "Village / Quartier", "label_plural": "Villages et quartiers", "has_boundary": false, "code_digits": 3 }
+  ],
+  "address": { "has_postal_code": false, "postal_code_regex": null, "has_street_numbers": false,
+               "requires_landmark": true, "landmark_placeholder": "Carrefour, pharmacie…", "phone_prefix": "+999" }
+}
