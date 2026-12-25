@@ -1,0 +1,94 @@
+// Fabrique le paquet npm de données d'un pays (@atagba/adugbo-bj…).
+//
+//   node bindings/js/donnees/paquet_donnees.mjs data/build/bj [--sortie data/build/npm]
+//
+// Écrit data/build/npm/adugbo-bj/ : les fichiers JSON, un index.js qui donne
+// leurs URL, ses types, package.json (version = celle des données), README et
+// licence ODbL. `npm pack` ou `npm publish` dans ce dossier, sans autre outil.
+
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const FICHIERS = { country: "country.json", metadata: "metadata.json", units: "units.json", places: "places.json", boundaries: "boundaries.geojson" };
+
+export function fabriquer(dossier, sortie = join(RACINE, "data/build/npm")) {
+  const meta = JSON.parse(readFileSync(join(dossier, "metadata.json"), "utf8"));
+  const schema = JSON.parse(readFileSync(join(dossier, "country.json"), "utf8"));
+  const { country: pays, data_version: version, attribution } = meta;
+  const nom = `@atagba/adugbo-${pays}`;
+  const cible = join(sortie, `adugbo-${pays}`);
+  rmSync(cible, { recursive: true, force: true });
+  mkdirSync(cible, { recursive: true });
+
+  for (const f of Object.values(FICHIERS)) copyFileSync(join(dossier, f), join(cible, f));
+  copyFileSync(join(RACINE, "data/LICENSE-ODbL.txt"), join(cible, "LICENSE"));
+
+  const urls = Object.entries(FICHIERS).map(([k, f]) => `  ${k}: new URL("./${f}", import.meta.url),`).join("\n");
+  writeFileSync(join(cible, "index.js"), `// ${nom} : données ${schema.name} pour Adugbo, version ${version}.
+// Licence ODbL 1.0. Attribution obligatoire : ${attribution}
+
+export const country = ${JSON.stringify(pays)};
+export const version = ${JSON.stringify(version)};
+export const attribution = ${JSON.stringify(attribution)};
+
+/** Emplacement des fichiers, à donner à Adugbo.create() ou a.load(). */
+export const files = {
+${urls}
+};
+`);
+  writeFileSync(join(cible, "index.d.ts"), `export const country: ${JSON.stringify(pays)};
+export const version: string;
+export const attribution: string;
+export const files: Record<"country" | "metadata" | "units" | "places" | "boundaries", URL>;
+`);
+  const c = meta.counts ?? {};
+  const niveaux = (schema.levels ?? []).map((l) => `${c[`niveau_${l.level}`] ?? "?"} ${l.label_plural.toLowerCase()}`).join(", ");
+  writeFileSync(join(cible, "README.md"), `# ${nom}
+
+Données ${schema.name} pour [Adugbo](https://github.com/atagbacom/adugbo), version ${version} :
+${niveaux}${c.places ? `, ${c.places} lieux-dits` : ""}.
+
+\`\`\`js
+import { Adugbo } from "@atagba/adugbo-core";
+import * as ${pays} from "${nom}";
+
+const a = await Adugbo.create(${pays});
+\`\`\`
+
+Licence ODbL 1.0. ${attribution}
+`);
+  const paquet = {
+    name: nom,
+    version,
+    description: `Données Adugbo ${schema.name} : découpage administratif jusqu'au village, positions et contours.`,
+    type: "module",
+    main: "./index.js",
+    types: "./index.d.ts",
+    exports: {
+      ".": { types: "./index.d.ts", default: "./index.js" },
+      ...Object.fromEntries(Object.values(FICHIERS).map((f) => [`./${f}`, `./${f}`])),
+    },
+    files: ["index.js", "index.d.ts", ...Object.values(FICHIERS), "README.md", "LICENSE"],
+    sideEffects: false,
+    keywords: ["adugbo", "gazetteer", "administrative-boundaries", schema.name.toLowerCase()],
+    license: "ODbL-1.0",
+    author: "Àtagbà <atagba.com@gmail.com>",
+    repository: { type: "git", url: "git+https://github.com/atagbacom/adugbo.git" },
+  };
+  writeFileSync(join(cible, "package.json"), JSON.stringify(paquet, null, 2) + "\n");
+  return cible;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const i = args.indexOf("--sortie");
+  const sortie = i >= 0 ? resolve(args.splice(i, 2)[1]) : undefined;
+  const dossier = args[0];
+  if (!dossier || !existsSync(join(dossier, "units.json"))) {
+    console.error("usage : node paquet_donnees.mjs data/build/<pays> [--sortie DOSSIER]");
+    process.exit(1);
+  }
+  console.log(fabriquer(resolve(dossier), sortie));
+}
