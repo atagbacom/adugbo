@@ -1,0 +1,17 @@
+[package]
+name = "adugbo"
+description = "Découpage administratif jusqu'au village : navigation, recherche tolérante aux fautes, GPS vers lieu, rattachement de noms."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+keywords = ["geocoding", "administrative", "benin", "address", "gazetteer"]
+categories = ["science::geo", "text-processing"]
+readme = "README.md"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"

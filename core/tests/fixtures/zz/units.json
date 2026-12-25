@@ -1,0 +1,216 @@
+[
+ {
+  "code": "ZZ",
+  "country": "zz",
+  "level": 0,
+  "kind": "pays",
+  "name": "Zédie",
+  "parent": null,
+  "aliases": [],
+  "names": {},
+  "center": [
+   1.0,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ01",
+  "country": "zz",
+  "level": 1,
+  "kind": "departement",
+  "name": "Ouémé-Test",
+  "parent": "ZZ",
+  "aliases": [
+   "Oueme-Test"
+  ],
+  "names": {},
+  "center": [
+   1.0,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ0101",
+  "country": "zz",
+  "level": 2,
+  "kind": "commune",
+  "name": "Abomey-Calavi",
+  "parent": "ZZ01",
+  "aliases": [],
+  "names": {},
+  "center": [
+   0.5,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": 1000,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ0102",
+  "country": "zz",
+  "level": 2,
+  "kind": "commune",
+  "name": "Cotonou",
+  "parent": "ZZ01",
+  "aliases": [],
+  "names": {},
+  "center": [
+   1.5,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": 5000,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010101",
+  "country": "zz",
+  "level": 3,
+  "kind": "arrondissement",
+  "name": "Godomey",
+  "parent": "ZZ0101",
+  "aliases": [],
+  "names": {},
+  "center": [
+   0.5,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010201",
+  "country": "zz",
+  "level": 3,
+  "kind": "arrondissement",
+  "name": "1er arrondissement de Cotonou",
+  "parent": "ZZ0102",
+  "aliases": [],
+  "names": {},
+  "center": [
+   1.5,
+   0.5
+  ],
+  "has_boundary": true,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010101001",
+  "country": "zz",
+  "level": 4,
+  "kind": "quartier",
+  "name": "Togoudo",
+  "parent": "ZZ010101",
+  "aliases": [],
+  "names": {},
+  "center": [
+   0.4,
+   0.4
+  ],
+  "has_boundary": false,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010101002",
+  "country": "zz",
+  "level": 4,
+  "kind": "quartier",
+  "name": "Cadjèhoun",
+  "parent": "ZZ010101",
+  "aliases": [
+   "Cadjehoun"
+  ],
+  "names": {},
+  "center": [
+   0.6,
+   0.6
+  ],
+  "has_boundary": false,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010101003",
+  "country": "zz",
+  "level": 4,
+  "kind": "quartier",
+  "name": "Ancien Togoudo",
+  "parent": "ZZ010101",
+  "aliases": [],
+  "names": {},
+  "center": [
+   0.41,
+   0.41
+  ],
+  "has_boundary": false,
+  "active": false,
+  "replaced_by": "ZZ010101001",
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ },
+ {
+  "code": "ZZ010201001",
+  "country": "zz",
+  "level": 4,
+  "kind": "quartier",
+  "name": "Togoudo",
+  "parent": "ZZ010201",
+  "aliases": [],
+  "names": {},
+  "center": [
+   1.5,
+   0.5
+  ],
+  "has_boundary": false,
+  "active": true,
+  "replaced_by": null,
+  "population": null,
+  "population_year": null,
+  "verified": true,
+  "sources": {}
+ }
+]
