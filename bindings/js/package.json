@@ -1,0 +1,10 @@
+{
+  "name": "adugbo-js",
+  "private": true,
+  "description": "Développement des paquets JavaScript d'Adugbo (non publié).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=18" }
+}
