@@ -1,0 +1,16 @@
+[package]
+name = "adugbo-wasm"
+description = "Moteur Adugbo compilé en WebAssembly, sans wasm-bindgen : une fonction JSON."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+adugbo = { path = "../../../core" }

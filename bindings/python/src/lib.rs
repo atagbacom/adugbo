@@ -3,7 +3,11 @@
 
 use std::collections::BTreeMap;
 
-use adugbo::{Address, Adugbo, Confidence, Hit, Match, SearchOptions, Style, Unit};
+// Mise en forme commune à toutes les liaisons : mêmes réponses qu'en JavaScript.
+use adugbo::api::{
+    hit as resultat, matched as rattachement, nearby, unit as unite, units as unites,
+};
+use adugbo::{Address, Adugbo, SearchOptions, Style};
 use pyo3::exceptions::{PyFileNotFoundError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict, PyList, PyString};
@@ -45,42 +49,6 @@ fn py<'py>(p: Python<'py>, v: &Value) -> PyResult<Bound<'py, PyAny>> {
             }
             d.into_any()
         }
-    })
-}
-
-fn unite(u: &Unit) -> Value {
-    serde_json::to_value(u).unwrap_or(Value::Null)
-}
-
-fn unites(v: Vec<&Unit>) -> Value {
-    Value::Array(v.into_iter().map(unite).collect())
-}
-
-fn resultat(h: &Hit<'_>) -> Value {
-    let mut v = unite(h.unit);
-    if let Value::Object(o) = &mut v {
-        o.insert("score".into(), json!(h.score));
-        o.insert("matched".into(), json!(h.matched));
-        o.insert("exact".into(), json!(h.exact));
-    }
-    v
-}
-
-fn confiance(c: Confidence) -> &'static str {
-    match c {
-        Confidence::Exact => "exact",
-        Confidence::High => "high",
-        Confidence::Low => "low",
-        Confidence::None => "none",
-    }
-}
-
-fn rattachement(m: &Match<'_>) -> Value {
-    json!({
-        "best": m.best.as_ref().map(resultat),
-        "alternatives": m.alternatives.iter().map(resultat).collect::<Vec<_>>(),
-        "ambiguous": m.ambiguous,
-        "confidence": confiance(m.confidence),
     })
 }
 
@@ -260,7 +228,7 @@ impl Moteur {
             Some(l) => json!({
                 "country": l.country,
                 "units": l.units.iter().map(|u| unite(u)).collect::<Vec<_>>(),
-                "nearest": l.nearest.as_ref().map(|n| json!({ "unit": unite(n.unit), "distance_m": n.distance_m })),
+                "nearest": l.nearest.as_ref().map(nearby),
                 "inside": l.inside,
             }),
         };
@@ -305,14 +273,7 @@ impl Moteur {
         n: usize,
     ) -> PyResult<Bound<'py, PyAny>> {
         let v = self.a.nearest(lat, lon, level, n);
-        py(
-            p,
-            &Value::Array(
-                v.iter()
-                    .map(|x| json!({ "unit": unite(x.unit), "distance_m": x.distance_m }))
-                    .collect(),
-            ),
-        )
+        py(p, &Value::Array(v.iter().map(nearby).collect()))
     }
 
     #[pyo3(signature = (lat, lon, km, level=None))]
@@ -325,14 +286,7 @@ impl Moteur {
         level: Option<u8>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let v = self.a.within_radius(lat, lon, km, level);
-        py(
-            p,
-            &Value::Array(
-                v.iter()
-                    .map(|x| json!({ "unit": unite(x.unit), "distance_m": x.distance_m }))
-                    .collect(),
-            ),
-        )
+        py(p, &Value::Array(v.iter().map(nearby).collect()))
     }
 
     fn distance(&self, a: &str, b: &str) -> Option<f64> {

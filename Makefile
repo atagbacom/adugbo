@@ -2,7 +2,7 @@ PAYS ?= bj
 VERSION ?= 2026.12.0
 PYTHON ?= .venv/bin/python
 
-.PHONY: env donnees essai python paquet-donnees tests archive nettoyer
+.PHONY: env donnees essai python paquet-donnees js paquet-npm tests archive nettoyer
 
 env:  ## environnement Python du pipeline
 	python3 -m venv .venv
@@ -20,10 +20,18 @@ python:  ## compiler et installer le paquet atagba-adugbo dans .venv (maturin)
 paquet-donnees:  ## data/build/paquets/atagba_adugbo_$(PAYS)-$(VERSION)-py3-none-any.whl
 	$(PYTHON) bindings/python/donnees/paquet_donnees.py data/build/$(PAYS)
 
-tests:  ## pipeline (Python), moteur (Rust) et paquet Python
+js:  ## compiler le moteur en WebAssembly → bindings/js/core/adugbo.wasm
+	PATH=$(HOME)/.cargo/bin:$$PATH cargo build --profile wasm --target wasm32-unknown-unknown -p adugbo-wasm
+	cp target/wasm32-unknown-unknown/wasm/adugbo_wasm.wasm bindings/js/core/adugbo.wasm
+
+paquet-npm:  ## data/build/npm/adugbo-$(PAYS)/ (paquet @atagba/adugbo-$(PAYS))
+	node bindings/js/donnees/paquet_donnees.mjs data/build/$(PAYS)
+
+tests:  ## pipeline (Python), moteur (Rust), paquets Python et JavaScript
 	$(PYTHON) -m pytest
 	PATH=$(HOME)/.cargo/bin:$$PATH PYO3_PYTHON=$(CURDIR)/$(PYTHON) cargo test --workspace
 	$(PYTHON) -m pytest bindings/python/tests
+	node --test bindings/js/test/
 
 archive:  ## data/build/adugbo-$(PAYS)-$(VERSION).tar.gz, à joindre à la publication donnees-$(PAYS)-$(VERSION)
 	tar -C data/build -czf data/build/adugbo-$(PAYS)-$(VERSION).tar.gz $(PAYS)

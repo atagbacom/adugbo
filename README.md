@@ -4,7 +4,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 
 *Àdúgbò* : le quartier, le voisinage (yoruba). Un projet open source d'[Àtagbà](https://atagba.com).
 
-> **État : en construction.** Les données du Bénin (version 2026.12.0), le moteur Rust et le paquet Python sont faits et testés, mais pas encore publiés. JavaScript, PHP et Django suivent.
+> **État : en construction.** Les données du Bénin (version 2026.12.0), le moteur Rust et les paquets Python et JavaScript sont faits et testés, mais pas encore publiés. React, Django et PHP suivent.
 
 ## Ce que fournit Adugbo
 
@@ -28,7 +28,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 spec/          la référence commune : format des données, fonctions, cas de test partagés
 data/          la fabrication des données (Python) : sources → pipeline → build/
 core/          le moteur Rust
-bindings/      python/ (PyO3) ; js/ (WebAssembly), php/            (à venir)
+bindings/      python/ (PyO3), js/ (WebAssembly) ; php/            (à venir)
 server/        serveur HTTP en Rust (axum)                       (à venir)
 integrations/  react/, django/                                   (à venir)
 docs/          décisions et journal
@@ -46,10 +46,13 @@ make archive              # archive à joindre à la publication donnees-bj-<ver
 .venv/bin/pip install maturin pandas openpyxl geopandas
 make python               # compile le moteur et installe atagba-adugbo dans .venv
 make paquet-donnees       # → data/build/paquets/atagba_adugbo_bj-<version>-py3-none-any.whl
-make tests                # pipeline, moteur (cargo test) et paquet Python
+rustup target add wasm32-unknown-unknown
+make js                   # → bindings/js/core/adugbo.wasm
+make paquet-npm           # → data/build/npm/adugbo-bj/ (paquet @atagba/adugbo-bj)
+make tests                # pipeline, moteur, paquets Python et JavaScript
 ```
 
-Le paquet Python est décrit dans [bindings/python/README.md](bindings/python/README.md).
+Les paquets sont décrits dans [bindings/python/README.md](bindings/python/README.md) et [bindings/js/core/README.md](bindings/js/core/README.md).
 
 Le pipeline produit dans `data/build/bj/` les fichiers `country.json`, `units.json`, `places.json`, `boundaries.geojson`, `bj.sqlite`, `metadata.json` et `RAPPORT.md` (le contrôle qualité : ce qui a été réparé, ce qui manque).
 

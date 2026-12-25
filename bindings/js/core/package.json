@@ -1,0 +1,20 @@
+{
+  "name": "@atagba/adugbo-core",
+  "version": "0.1.0",
+  "description": "Moteur Adugbo en WebAssembly : découpage administratif jusqu'au village, recherche tolérante aux fautes, GPS vers lieu, rattachement de noms, adresses. Hors ligne, Node et navigateur.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./adugbo.wasm": "./adugbo.wasm"
+  },
+  "files": ["index.js", "index.d.ts", "adugbo.wasm", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "keywords": ["geocoding", "gazetteer", "reverse-geocoding", "address", "benin", "webassembly"],
+  "license": "MIT OR Apache-2.0",
+  "author": "Àtagbà <atagba.com@gmail.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/atagbacom/adugbo.git", "directory": "bindings/js/core" },
+  "homepage": "https://github.com/atagbacom/adugbo"
+}

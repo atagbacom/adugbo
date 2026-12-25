@@ -15,6 +15,7 @@
 //! ```
 
 pub mod address;
+pub mod api;
 pub mod geo;
 pub mod matching;
 pub mod model;

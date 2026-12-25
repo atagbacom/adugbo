@@ -45,3 +45,12 @@
 - 45 tests : le pays fictif Zédie, les 23 cas partagés sur le Bénin (mêmes réponses que le moteur Rust), la commande sur CSV à point-virgule et sur Excel, pandas et GeoPandas.
 - À faire avant la publication sur PyPI : des roues `manylinux` (la roue construite ici exige glibc 2.34), macOS et Windows, construites en CI avec `maturin-action`.
 
+## 25 décembre 2026 — paquets JavaScript
+
+- **Le moteur en JSON** (`core/src/api.rs`) : un nom de fonction, des arguments nommés, une réponse. Le binding Python s'en sert pour mettre en forme ses réponses, le module WebAssembly pour tout, et le serveur HTTP (#24) le reprendra. Les trois langues ne peuvent donc pas diverger.
+- **WebAssembly sans wasm-bindgen** : le module exporte six fonctions sur des entiers, et les textes passent par sa mémoire. Rien à installer à part la cible `wasm32-unknown-unknown` (environ 20 Mo, une fois). Le module fait **567 Ko, 213 Ko compressé**, et se compile en 15 s.
+- Sur le Bénin, dans Node 20 : chargement en 0,2 s, `search` en 0,4 ms, `locate` en 0,14 ms.
+- Trois paquets : `@atagba/adugbo-core` (moteur, types TypeScript), `@atagba/adugbo-bj` (données, 4,8 Mo, fabriqué par `make paquet-npm`), `@atagba/adugbo` (les deux, `await adugbo()`).
+- 35 tests avec `node:test`, sans aucune dépendance : le pays fictif, les 23 cas partagés, le chargement par HTTP (comme dans un navigateur), et les trois paquets assemblés comme après `npm install`.
+- Pas encore essayé dans un vrai navigateur ni avec un bundler (Vite, webpack). Ce sera fait avec le formulaire React (#22).
+
