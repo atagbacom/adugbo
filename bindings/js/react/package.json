@@ -1,0 +1,53 @@
+{
+  "name": "@atagba/adugbo-react",
+  "version": "0.1.0",
+  "description": "Formulaire d'adresse React <AdugboAddress /> : recherche tolérante aux fautes, listes en cascade jusqu'au village, position GPS, point de repère. Hors ligne.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./etat": {
+      "types": "./etat.d.ts",
+      "default": "./etat.js"
+    },
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "etat.js",
+    "etat.d.ts",
+    "style.css",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@atagba/adugbo-core": "^0.1.0",
+    "react": ">=18"
+  },
+  "keywords": [
+    "react",
+    "address",
+    "form",
+    "benin",
+    "gazetteer",
+    "adugbo"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "author": "Àtagbà <atagba.com@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atagbacom/adugbo.git",
+    "directory": "bindings/js/react"
+  },
+  "homepage": "https://github.com/atagbacom/adugbo"
+}

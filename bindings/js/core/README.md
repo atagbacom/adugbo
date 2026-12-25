@@ -3,7 +3,7 @@
 Le moteur [Adugbo](https://github.com/atagbacom/adugbo) en WebAssembly : découpage
 administratif jusqu'au village et au quartier, recherche tolérante aux fautes,
 point GPS → lieu, rattachement de noms saisis à la main, validation et écriture
-d'adresses. Il fonctionne dans Node (18 et plus) et dans le navigateur, **hors
+d'adresses. Il fonctionne dans Node (20 et plus) et dans le navigateur, **hors
 ligne** une fois chargé. Module de 0,6 Mo (environ 0,2 Mo compressé), aucune
 dépendance.
 

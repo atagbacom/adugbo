@@ -1,0 +1,52 @@
+/* Style par défaut de <AdugboAddress />, facultatif : import "@atagba/adugbo-react/style.css".
+   Tout passe par des variables pour s'accorder à la charte du site. */
+.adugbo {
+  --adugbo-espace: 0.75rem;
+  --adugbo-bord: #c8ccd2;
+  --adugbo-accent: #1f6f50;
+  --adugbo-erreur: #b42318;
+  --adugbo-fond: #fff;
+  --adugbo-discret: #5b6270;
+  --adugbo-rayon: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--adugbo-espace);
+  font: inherit;
+  max-width: 40rem;
+}
+.adugbo legend { font-weight: 600; margin-bottom: var(--adugbo-espace); }
+.adugbo label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
+.adugbo input, .adugbo select, .adugbo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--adugbo-bord);
+  border-radius: var(--adugbo-rayon);
+  background: var(--adugbo-fond);
+}
+.adugbo :is(input, select, textarea):focus-visible { outline: 2px solid var(--adugbo-accent); outline-offset: 1px; }
+.adugbo [aria-invalid="true"] { border-color: var(--adugbo-erreur); }
+.adugbo select:disabled { opacity: 0.55; }
+.adugbo-niveaux { display: grid; gap: var(--adugbo-espace); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.adugbo-recherche { position: relative; }
+.adugbo-resultats {
+  position: absolute; z-index: 10; left: 0; right: 0; margin: 0.25rem 0 0; padding: 0.25rem 0; list-style: none;
+  background: var(--adugbo-fond); border: 1px solid var(--adugbo-bord); border-radius: var(--adugbo-rayon);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12); max-height: 18rem; overflow: auto;
+}
+.adugbo-resultats li { padding: 0.45rem 0.65rem; cursor: pointer; }
+.adugbo-resultats li[aria-selected="true"] { background: color-mix(in srgb, var(--adugbo-accent) 12%, transparent); }
+.adugbo-resultats small { display: block; color: var(--adugbo-discret); }
+.adugbo-vide { color: var(--adugbo-discret); cursor: default; }
+.adugbo-gps { display: flex; align-items: center; gap: var(--adugbo-espace); flex-wrap: wrap; }
+.adugbo-gps button {
+  font: inherit; padding: 0.5rem 0.9rem; border-radius: var(--adugbo-rayon); cursor: pointer;
+  border: 1px solid var(--adugbo-accent); background: var(--adugbo-fond); color: var(--adugbo-accent);
+}
+.adugbo-gps button:disabled { opacity: 0.6; cursor: wait; }
+.adugbo-gps-ok { color: var(--adugbo-accent); }
+.adugbo-gps-erreur, .adugbo-erreur { color: var(--adugbo-erreur); }
+.adugbo-erreur { margin: 0.25rem 0 0; font-size: 0.9em; }
