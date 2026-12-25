@@ -1,0 +1,35 @@
+name: Moteur
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      # Les cas partagés (spec/tests/cas.json) tournent sur les données publiées :
+      # dernière publication « donnees-bj-* », archive produite par `make archive`.
+      - name: Données du Bénin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --limit 50 --json tagName -q '.[].tagName' | grep '^donnees-bj-' | head -n 1 || true)
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --pattern 'adugbo-bj-*.tar.gz' --dir "$RUNNER_TEMP"
+            mkdir -p data/build
+            tar -xzf "$RUNNER_TEMP"/adugbo-bj-*.tar.gz -C data/build
+            echo "ADUGBO_CAS_COMPLETS=1" >> "$GITHUB_ENV"
+            echo "Données : $tag"
+          else
+            echo "::warning::aucune publication donnees-bj-* : cas partagés ignorés"
+          fi
+      - run: cargo test
