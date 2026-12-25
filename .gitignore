@@ -13,7 +13,8 @@ data/build/
 
 # Rust, JS (à venir)
 target/
-# Module compilé par maturin develop
+# Modules compilés (maturin develop, make js)
+*.wasm
 *.so
 *.pyd
 dist/

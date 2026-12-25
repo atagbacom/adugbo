@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "bindings/python"]
+members = ["core", "bindings/python", "bindings/js/wasm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,3 +9,12 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/atagbacom/adugbo"
 authors = ["Àtagbà <atagba.com@gmail.com>"]
 rust-version = "1.75"
+
+# Module WebAssembly : petit plutôt que rapide (téléchargé par les navigateurs).
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
