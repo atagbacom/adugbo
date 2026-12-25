@@ -13,6 +13,10 @@ data/build/
 
 # Rust, JS (à venir)
 target/
+# Module compilé par maturin develop
+*.so
+*.pyd
+dist/
 node_modules/
 
 .DS_Store
