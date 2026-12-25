@@ -4,7 +4,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 
 *Àdúgbò* : le quartier, le voisinage (yoruba). Un projet open source d'[Àtagbà](https://atagba.com).
 
-> **État : en construction.** Les données du Bénin (version 2026.12.0), le moteur Rust et les paquets Python et JavaScript sont faits et testés, mais pas encore publiés. React, Django et PHP suivent.
+> **État : en construction.** Les données du Bénin (version 2026.12.0), le moteur Rust, les paquets Python et JavaScript et le formulaire d'adresse React sont faits et testés, mais pas encore publiés. Django et PHP suivent.
 
 ## Ce que fournit Adugbo
 
@@ -28,7 +28,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 spec/          la référence commune : format des données, fonctions, cas de test partagés
 data/          la fabrication des données (Python) : sources → pipeline → build/
 core/          le moteur Rust
-bindings/      python/ (PyO3), js/ (WebAssembly) ; php/            (à venir)
+bindings/      python/ (PyO3), js/ (WebAssembly, React) ; php/      (à venir)
 server/        serveur HTTP en Rust (axum)                       (à venir)
 integrations/  react/, django/                                   (à venir)
 docs/          décisions et journal
@@ -49,10 +49,11 @@ make paquet-donnees       # → data/build/paquets/atagba_adugbo_bj-<version>-py
 rustup target add wasm32-unknown-unknown
 make js                   # → bindings/js/core/adugbo.wasm
 make paquet-npm           # → data/build/npm/adugbo-bj/ (paquet @atagba/adugbo-bj)
+make demo-react           # formulaire d'adresse sur http://localhost:8765/
 make tests                # pipeline, moteur, paquets Python et JavaScript
 ```
 
-Les paquets sont décrits dans [bindings/python/README.md](bindings/python/README.md) et [bindings/js/core/README.md](bindings/js/core/README.md).
+Les paquets sont décrits dans [bindings/python/README.md](bindings/python/README.md), [bindings/js/core/README.md](bindings/js/core/README.md) et [bindings/js/react/README.md](bindings/js/react/README.md).
 
 Le pipeline produit dans `data/build/bj/` les fichiers `country.json`, `units.json`, `places.json`, `boundaries.geojson`, `bj.sqlite`, `metadata.json` et `RAPPORT.md` (le contrôle qualité : ce qui a été réparé, ce qui manque).
 

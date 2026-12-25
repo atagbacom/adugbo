@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: ["18", "22"]
+        node: ["20", "22"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +37,11 @@ jobs:
           else
             echo "::warning::aucune publication donnees-bj-* : cas du Bénin ignorés"
           fi
-      - run: node --test bindings/js/test/
+      - run: npm ci --no-audit --no-fund
+        working-directory: bindings/js
+      - run: node --test test/
+        working-directory: bindings/js
+      - name: Démonstration assemblée par esbuild
+        if: hashFiles('data/build/bj/units.json') != ''
+        run: node react/demo/construire.mjs
+        working-directory: bindings/js
