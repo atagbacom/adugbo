@@ -4,7 +4,7 @@
   "description": "Développement des paquets JavaScript d'Adugbo (non publié).",
   "type": "module",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=20"

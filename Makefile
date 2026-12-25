@@ -34,7 +34,7 @@ tests:  ## pipeline (Python), moteur (Rust), paquets Python et JavaScript
 	$(PYTHON) -m pytest
 	PATH=$(HOME)/.cargo/bin:$$PATH PYO3_PYTHON=$(CURDIR)/$(PYTHON) cargo test --workspace
 	$(PYTHON) -m pytest bindings/python/tests
-	cd bindings/js && npm install --no-audit --no-fund --prefer-offline && node --test test/
+	cd bindings/js && npm install --no-audit --no-fund --prefer-offline && node --test test/*.test.mjs
 
 archive:  ## data/build/adugbo-$(PAYS)-$(VERSION).tar.gz, à joindre à la publication donnees-$(PAYS)-$(VERSION)
 	tar -C data/build -czf data/build/adugbo-$(PAYS)-$(VERSION).tar.gz $(PAYS)
