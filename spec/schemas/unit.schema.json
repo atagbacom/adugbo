@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adugbo.atagba.com/schemas/unit.schema.json",
+  "title": "Lieu administratif Adugbo",
+  "description": "Un niveau du découpage administratif : pays, département, commune, arrondissement, village ou quartier.",
+  "type": "object",
+  "required": ["code", "country", "level", "kind", "name", "parent", "aliases", "names", "center", "has_boundary", "active", "replaced_by", "verified", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "description": "Code stable. Pays : 2 lettres. Puis 2 chiffres par niveau jusqu'à l'arrondissement, 3 chiffres pour le village ou quartier (BJ, BJ03, BJ0301, BJ030105, BJ030105012).",
+      "type": "string",
+      "pattern": "^[A-Z]{2}([0-9]{2}){0,3}([0-9]{3})?$"
+    },
+    "country": { "description": "Code ISO 3166-1 alpha-2, en minuscules.", "type": "string", "pattern": "^[a-z]{2}$" },
+    "level": { "description": "0 = pays ; les niveaux suivants sont décrits dans la configuration du pays.", "type": "integer", "minimum": 0, "maximum": 6 },
+    "kind": { "description": "Nature du lieu (pays, departement, commune, arrondissement, village, quartier…).", "type": "string", "pattern": "^[a-z_]+$" },
+    "name": { "description": "Nom officiel, avec accents.", "type": "string", "minLength": 1 },
+    "parent": { "description": "Code du lieu parent ; null pour le pays.", "type": ["string", "null"] },
+    "aliases": { "description": "Autres orthographes, anciens noms, formes sans accents.", "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "names": { "description": "Noms par langue (code ISO 639 : fr, en, yo, fon…).", "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "center": {
+      "description": "Point représentatif [longitude, latitude], WGS 84. Toujours à l'intérieur du lieu quand il a un contour.",
+      "type": "array", "prefixItems": [{ "type": "number", "minimum": -180, "maximum": 180 }, { "type": "number", "minimum": -90, "maximum": 90 }],
+      "minItems": 2, "maxItems": 2
+    },
+    "has_boundary": { "description": "Le contour existe dans boundaries.geojson.", "type": "boolean" },
+    "active": { "description": "Faux pour un lieu supprimé, fusionné ou renommé (conservé pour l'historique).", "type": "boolean" },
+    "replaced_by": { "description": "Code du lieu qui le remplace quand active est faux.", "type": ["string", "null"] },
+    "population": { "type": ["integer", "null"], "minimum": 0 },
+    "population_year": { "type": ["integer", "null"] },
+    "verified": { "description": "Vrai si le lieu est confirmé par une source officielle ; faux s'il vient seulement d'OSM ou d'une contribution.", "type": "boolean" },
+    "sources": { "description": "Identifiants dans les sources (ocha, geoboundaries, wikidata, osm).", "type": "object", "additionalProperties": { "type": "string" } }
+  }
+}

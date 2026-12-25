@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adugbo.atagba.com/schemas/address.schema.json",
+  "title": "Adresse Adugbo",
+  "description": "Format d'adresse unique pour tous les pays, produit par to_json() et le formulaire. Il réunit l'ancrage administratif, le repère, le GPS et le contexte de livraison.",
+  "type": "object",
+  "required": ["country", "unit", "hierarchy"],
+  "additionalProperties": false,
+  "properties": {
+    "country": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "unit": { "description": "Code du lieu le plus fin connu.", "type": "string" },
+    "hierarchy": {
+      "description": "Copie figée de la lignée au moment de la saisie : l'adresse reste lisible même si le découpage change ensuite.",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["level", "code", "name"], "additionalProperties": false,
+        "properties": { "level": { "type": "integer" }, "code": { "type": "string" }, "name": { "type": "string" } }
+      }
+    },
+    "street_line": { "type": ["string", "null"] },
+    "postal_code": { "type": ["string", "null"] },
+    "landmark": { "description": "Repère : « 2e von à droite après la pharmacie, portail bleu ».", "type": ["string", "null"] },
+    "location": {
+      "type": ["object", "null"], "required": ["lat", "lon"], "additionalProperties": false,
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy_m": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "place_type": { "type": ["string", "null"], "enum": ["home", "office", "shop", "relay", "other", null] },
+    "phone": { "type": ["string", "null"] },
+    "access_notes": { "description": "« Accessible à moto seulement en saison des pluies ».", "type": ["string", "null"] }
+  }
+}

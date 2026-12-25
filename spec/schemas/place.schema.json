@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adugbo.atagba.com/schemas/place.schema.json",
+  "title": "Lieu-dit Adugbo",
+  "description": "Un lieu nommé qui n'est pas un niveau administratif officiel (hameau, lieu-dit, agglomération). Utile pour la recherche et le GPS, sans code stable.",
+  "type": "object",
+  "required": ["id", "country", "kind", "name", "unit", "aliases", "names", "center", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "description": "Identifiant de la source (osm:node/123).", "type": "string" },
+    "country": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "kind": { "type": "string", "enum": ["hameau", "lieu_dit", "habitation_isolee", "agglomeration"] },
+    "name": { "type": "string", "minLength": 1 },
+    "unit": { "description": "Code du lieu administratif le plus fin qui le contient (l'arrondissement au Bénin).", "type": "string" },
+    "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "names": { "type": "object", "additionalProperties": { "type": "string" } },
+    "center": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "sources": { "type": "object", "additionalProperties": { "type": "string" } }
+  }
+}

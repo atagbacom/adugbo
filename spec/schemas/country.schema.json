@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adugbo.atagba.com/schemas/country.schema.json",
+  "title": "Configuration d'un pays",
+  "description": "Ce qui change d'un pays à l'autre : niveaux, libellés, règles d'adresse. Le moteur et les formulaires s'y adaptent sans changement de code.",
+  "type": "object",
+  "required": ["country", "name", "names", "levels", "address"],
+  "additionalProperties": false,
+  "properties": {
+    "country": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "name": { "type": "string" },
+    "names": { "type": "object", "additionalProperties": { "type": "string" } },
+    "levels": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["level", "kind", "label", "label_plural", "has_boundary", "code_digits"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+          "kind": { "type": "string" },
+          "kinds": { "description": "Natures possibles quand un niveau en regroupe plusieurs (village ou quartier).", "type": "array", "items": { "type": "string" } },
+          "label": { "type": "string" },
+          "label_plural": { "type": "string" },
+          "has_boundary": { "type": "boolean" },
+          "code_digits": { "type": "integer", "minimum": 1, "maximum": 4 }
+        }
+      }
+    },
+    "address": {
+      "type": "object",
+      "required": ["has_postal_code", "has_street_numbers", "requires_landmark", "phone_prefix"],
+      "additionalProperties": false,
+      "properties": {
+        "has_postal_code": { "type": "boolean" },
+        "postal_code_regex": { "type": ["string", "null"] },
+        "has_street_numbers": { "type": "boolean" },
+        "requires_landmark": { "type": "boolean" },
+        "landmark_placeholder": { "type": "string" },
+        "phone_prefix": { "type": "string", "pattern": "^\\+[0-9]{1,4}$" },
+        "phone_regex": { "type": "string" }
+      }
+    }
+  }
+}
