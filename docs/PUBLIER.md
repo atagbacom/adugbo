@@ -2,7 +2,7 @@
 
 Tout part d'une **release GitHub**. Le fichier `.github/workflows/publier.yml`
 construit les paquets et les envoie, après approbation dans l'onglet Actions
-(environnement `pypi`). Il n'y a aucun jeton : PyPI fait confiance au dépôt
+(environnement `pypi` pour le moteur, `pypi-donnees` pour les données). Il n'y a aucun jeton : PyPI fait confiance au dépôt
 `atagbacom/adugbo` (« trusted publishing »).
 
 | Release | Ce qui part | Avant |
@@ -17,9 +17,12 @@ téléchargent la plus récente.
 
 | Registre | Compte | Configuration |
 |---|---|---|
-| PyPI | `atagba`, plus un compte perso en second propriétaire | publication de confiance : propriétaire `atagbacom`, dépôt `adugbo`, fichier `publier.yml`, environnement `pypi`, pour `atagba-adugbo` et `atagba-adugbo-bj` |
+| PyPI | `atagba`, plus un compte perso en second propriétaire | publication de confiance : propriétaire `atagbacom`, dépôt `adugbo`, fichier `publier.yml`, environnement `pypi` pour `atagba-adugbo`, `pypi-donnees` pour `atagba-adugbo-bj` (PyPI refuse deux publications en attente identiques) |
 | npm | organisation `atagba` | à faire (`@atagba/adugbo-core`, `-bj`, `-react`, `adugbo`) |
 | crates.io | connexion avec `atagbacom` | à faire (`adugbo`) |
+
+Python 3.10 minimum : la 3.9 n'est plus maintenue depuis octobre 2025 et
+n'existe plus sur les machines Ubuntu récentes de GitHub.
 
 ## Nouvelle version
 

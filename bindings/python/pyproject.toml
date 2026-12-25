@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "atagba-adugbo"
 description = "Découpage administratif jusqu'au village : navigation, recherche tolérante aux fautes, GPS vers lieu, rattachement de noms, adresses."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 authors = [{ name = "Àtagbà", email = "atagba.com@gmail.com" }]

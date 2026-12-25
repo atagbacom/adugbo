@@ -153,8 +153,10 @@ jobs:
   pypi-donnees:
     needs: paquet-donnees
     runs-on: ubuntu-latest
+    # Environnement distinct : PyPI refuse deux publications de confiance
+    # en attente avec exactement la même configuration.
     environment:
-      name: pypi
+      name: pypi-donnees
       url: https://pypi.org/project/atagba-adugbo-bj/
     permissions:
       id-token: write
