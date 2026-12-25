@@ -1,0 +1,51 @@
+{
+  "description": "Cas partagés : toute version du moteur (Rust, Python, JavaScript, PHP) doit donner ces résultats sur les données du Bénin 2026.12.0. Les codes sont ceux du registre data/registre/bj.csv.",
+  "data": { "country": "bj", "data_version": "2026.12.0" },
+  "cases": [
+    { "id": "get-commune", "call": "get", "args": ["BJ0301"],
+      "expect": { "name": "Abomey-Calavi", "level": 2, "parent": "BJ03" } },
+    { "id": "get-inconnu", "call": "get", "args": ["BJ999999"], "expect": null },
+
+    { "id": "children-departement", "call": "children", "args": ["BJ03"],
+      "expect": { "codes": ["BJ0301", "BJ0302", "BJ0303", "BJ0304", "BJ0305", "BJ0306", "BJ0307", "BJ0308"] } },
+    { "id": "children-commune", "call": "children", "args": ["BJ0301"],
+      "expect": { "codes": ["BJ030101", "BJ030102", "BJ030103", "BJ030104", "BJ030105", "BJ030106", "BJ030107", "BJ030108", "BJ030109"] } },
+    { "id": "parent", "call": "parent", "args": ["BJ030104"], "expect": { "code": "BJ0301" } },
+    { "id": "ancestors", "call": "ancestors", "args": ["BJ030104040"],
+      "expect": { "codes": ["BJ030104", "BJ0301", "BJ03", "BJ"] } },
+    { "id": "breadcrumb", "call": "breadcrumb", "args": ["BJ030104040"],
+      "expect": "Atlantique > Abomey-Calavi > Godomey > Togoudo" },
+    { "id": "level-communes", "call": "level", "args": ["bj", 2], "expect": { "count": 77 } },
+    { "id": "level-arrondissements", "call": "level", "args": ["bj", 3], "expect": { "count": 546 } },
+
+    { "id": "search-faute", "call": "search", "args": ["godome"], "options": { "level": 3 },
+      "expect": { "first": "BJ030104" } },
+    { "id": "search-sans-accents", "call": "search", "args": ["akpro misserete"], "options": { "level": 2 },
+      "expect": { "first": "BJ1004" } },
+    { "id": "search-alias", "call": "search", "args": ["Kobli"], "options": { "level": 2 },
+      "expect": { "first": "BJ0203" } },
+    { "id": "search-departement", "call": "search", "args": ["oueme"], "options": { "level": 1 },
+      "expect": { "first": "BJ10" } },
+    { "id": "search-dans-une-zone", "call": "search", "args": ["togoudo"], "options": { "within": "BJ0301" },
+      "expect": { "first": "BJ030104040" } },
+    { "id": "search-homonymes", "call": "search", "args": ["togoudo"],
+      "expect": { "contains": ["BJ030104040", "BJ030211", "BJ100703017"] } },
+
+    { "id": "locate-godomey", "call": "locate", "args": [6.407135, 2.33452],
+      "expect": { "codes": { "1": "BJ03", "2": "BJ0301", "3": "BJ030104" }, "nearest": "BJ030104040" } },
+    { "id": "locate-cotonou", "call": "locate", "args": [6.392518, 2.394291],
+      "expect": { "codes": { "1": "BJ08", "2": "BJ0800", "3": "BJ080013" }, "nearest": "BJ080013005" } },
+    { "id": "locate-hors-pays", "call": "locate", "args": [48.8606, 2.3376], "expect": null },
+    { "id": "contains-vrai", "call": "contains", "args": ["BJ0301", 6.407135, 2.33452], "expect": true },
+    { "id": "contains-faux", "call": "contains", "args": ["BJ0800", 6.407135, 2.33452], "expect": false },
+
+    { "id": "normalize", "call": "normalize", "args": ["ABOMEY - CALAVI"], "options": { "level": 2 },
+      "expect": "Abomey-Calavi" },
+    { "id": "match-hierarchy", "call": "match_hierarchy",
+      "args": [{ "1": "Atlantique", "2": "Abomey Calavy", "3": "Godome" }],
+      "expect": { "code": "BJ030104", "consistent": true } },
+    { "id": "match-hierarchy-incoherent", "call": "match_hierarchy",
+      "args": [{ "2": "Cotonou", "3": "Godomey" }],
+      "expect": { "consistent": false } }
+  ]
+}
