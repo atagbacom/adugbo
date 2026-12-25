@@ -14,6 +14,7 @@
 //! assert_eq!(a.breadcrumb("BJ030104").unwrap(), "Atlantique > Abomey-Calavi > Godomey");
 //! ```
 
+pub mod geo;
 pub mod model;
 pub mod search;
 pub mod text;
@@ -22,6 +23,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+pub use geo::{distance_m, BBox, Coord, Location, Nearby, Shape};
 pub use model::{AddressRules, CountrySchema, LevelSchema, Metadata, Place, Unit};
 pub use search::{Hit, SearchOptions};
 
@@ -70,6 +72,7 @@ pub struct Adugbo {
     places: Vec<Place>,
     countries: BTreeMap<String, CountryData>,
     search_index: Vec<search::Entry>,
+    shapes: HashMap<String, geo::Shape>,
 }
 
 fn parse<T: serde::de::DeserializeOwned>(nom: &str, texte: &str) -> Result<T> {
@@ -168,11 +171,6 @@ impl Adugbo {
             v.sort_by(|a, b| units[*a].code.cmp(&units[*b].code));
         }
         self.rebuild_search_index();
-        Ok(())
-    }
-
-    // Prolongé dans le module GPS.
-    fn load_boundaries(&mut self, _geojson: &str) -> Result<()> {
         Ok(())
     }
 

@@ -45,6 +45,18 @@ fn executer(
         "ancestors" => codes(a.ancestors(s(0))),
         "breadcrumb" => json!(a.breadcrumb(s(0))),
         "level" => json!({ "count": a.level(s(0), args[1].as_u64().unwrap() as u8).len() }),
+        "contains" => json!(a.contains(s(0), args[1].as_f64().unwrap(), args[2].as_f64().unwrap())),
+        "locate" => match a.locate(args[0].as_f64().unwrap(), args[1].as_f64().unwrap()) {
+            None => Value::Null,
+            Some(l) => {
+                let niveaux: serde_json::Map<String, Value> = l
+                    .units
+                    .iter()
+                    .map(|u| (u.level.to_string(), json!(u.code)))
+                    .collect();
+                json!({ "codes": niveaux, "nearest": l.nearest.map(|n| n.unit.code.as_str()) })
+            }
+        },
         "search" => {
             let hits = a.search(s(0), &options_recherche(options));
             let trouves: Vec<&str> = hits.iter().map(|h| h.unit.code.as_str()).collect();
