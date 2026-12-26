@@ -18,7 +18,7 @@ DEPARTEMENT DE L’ATLANTIQUE :
 COMMUNE D’ALLADA : 4 villages
 Arrondissement d’ADJAN: 02
    1.   Adjan
-   2.   Dodji-Aga
+   1. 2. Dodji-Aga
 Arrondissement de PANE 01 villages
    1. Kpané
    2.

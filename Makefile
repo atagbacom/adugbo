@@ -1,5 +1,5 @@
 PAYS ?= bj
-VERSION ?= 2026.12.0
+VERSION ?= 2027.01.0
 PYTHON ?= .venv/bin/python
 
 .PHONY: env donnees essai python paquet-donnees js paquet-npm archives-npm demo-react tests archive nettoyer

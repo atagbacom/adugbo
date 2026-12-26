@@ -26,7 +26,8 @@ _COMMUNE = re.compile(rf"^(?:COMMUNE\s+(?:D{_APOS}\s*|DES\s+|DE\s+|DU\s+)(.+?)|(
 _ARR_ORDINAL = re.compile(r"^(\d+)\s*(?:er|ère|ème|e)\s+arrondissement\b\s*:?\s*(\d+)", re.I)
 _ARRONDISSEMENT = re.compile(rf"^arrondissement\s+(?:d{_APOS}\s*|des\s+|du\s+|de\s+)?(.+)$", re.I)
 _NOMBRE = re.compile(r"^(.*?)\s*:\s*(\d+)\b|^(.*?)\s+(\d+)\s*vi", re.I)
-_VILLAGE = re.compile(r"^(\d+)\s*\.\s*(.*)$")
+# « 1. 12. Zougoumè » : la mise en page ajoute parfois un numéro devant le vrai.
+_VILLAGE = re.compile(r"^(\d+)\s*\.\s*(?:\d+\s*\.\s*)?(.*)$")
 
 
 @dataclass
@@ -38,6 +39,11 @@ class Arrondissement:
     annonce: int
     villages: list[str] = field(default_factory=list)
     ligne: int = 0
+    quartiers: bool = False  # « quartiers de ville » plutôt que « villages »
+
+    @property
+    def libelle(self) -> str:
+        return self.nom or f"{self.rang}e arrondissement"
 
 
 def texte_du_pdf(pdf: Path = PDF) -> str:
@@ -62,7 +68,8 @@ def lire(texte: str) -> list[Arrondissement]:
             commune, courant = (m.group(1) or m.group(2)).strip(), None
             continue
         if m := _ARR_ORDINAL.match(ligne):
-            courant = Arrondissement(departement, commune, None, int(m.group(1)), int(m.group(2)), ligne=n)
+            courant = Arrondissement(departement, commune, None, int(m.group(1)), int(m.group(2)), ligne=n,
+                                     quartiers="quart" in ligne.lower())
             arrondissements.append(courant)
             continue
         if m := _ARRONDISSEMENT.match(ligne):
@@ -71,7 +78,8 @@ def lire(texte: str) -> list[Arrondissement]:
             if not c:
                 raise ValueError(f"ligne {n} : nombre de villages introuvable : {ligne!r}")
             nom, annonce = (c.group(1), c.group(2)) if c.group(1) is not None else (c.group(3), c.group(4))
-            courant = Arrondissement(departement, commune, nom.strip(), None, int(annonce), ligne=n)
+            courant = Arrondissement(departement, commune, nom.strip(), None, int(annonce), ligne=n,
+                                     quartiers="quart" in ligne.lower())
             arrondissements.append(courant)
             continue
         if (m := _VILLAGE.match(ligne)) and courant is not None:
@@ -95,22 +103,29 @@ COLONNES = ("departement", "commune", "arrondissement", "arrondissement_code", "
             "etat", "code", "nom_adugbo", "arrondissement_adugbo", "score")
 
 
-def _cle(nom: str) -> str:
+def cle_loi(nom: str) -> str:
     """Clé de rapprochement : « Kandi 1 » = « Kandi I », « Allada Centre » = « Allada »."""
     from ..texte import cle
     t = re.sub(r"\b(\d)\b", lambda m: _ROMAINS.get(m.group(1), m.group(1)), cle(nom))
     return re.sub(r"\s+", " ", re.sub(r"\bcentre\b", "", t)).strip()
 
 
-def _score(nom: str, unite: dict) -> float:
+def score(nom: str | tuple[str, ...], unite: dict) -> float:
+    """Ressemblance de 0 à 1 (+ 0,01 si le nom est le même, « Centre » compris).
+
+    `nom` peut être une suite de variantes ; la meilleure compte.
+    """
     from difflib import SequenceMatcher
-    k = _cle(nom)
-    return max(SequenceMatcher(None, k, _cle(n)).ratio() for n in [unite["name"], *unite["aliases"]])
+
+    from ..texte import cle
+    variantes = (nom,) if isinstance(nom, str) else nom
+    return max(SequenceMatcher(None, cle_loi(v), cle_loi(n)).ratio() + (0.01 if cle(v) == cle(n) else 0)
+               for v in variantes for n in [unite["name"], *unite["aliases"]])
 
 
-def _apparier(gauche: list, droite: list[dict], nom, seuil: float = 0.0, bonus=None) -> dict[int, tuple[dict, float]]:
+def apparier(gauche: list, droite: list[dict], nom, seuil: float = 0.0, bonus=None) -> dict[int, tuple[dict, float]]:
     """Appariement un pour un, les paires les plus proches d'abord."""
-    paires = sorted(((_score(nom(g), d) + (bonus(g, d) if bonus else 0), i, j)
+    paires = sorted(((score(nom(g), d) + (bonus(g, d) if bonus else 0), i, j)
                      for i, g in enumerate(gauche) for j, d in enumerate(droite)), reverse=True)
     pris_g, pris_d, res = set(), set(), {}
     for s, i, j in paires:
@@ -140,15 +155,15 @@ def comparer(loi: list[Arrondissement], unites: list[dict]) -> tuple[list[dict],
     lignes: list[dict] = []
     remarques: list[str] = []
     departements = list(dict.fromkeys(a.departement for a in loi))
-    for i, (dep, _) in _apparier(departements, enfants[racine["code"]], str).items():
+    for i, (dep, _) in apparier(departements, enfants[racine["code"]], str).items():
         nom_dep = departements[i]
         arrs = [a for a in loi if a.departement == nom_dep]
         communes = list(dict.fromkeys(a.commune for a in arrs))
-        commune_de = {communes[j]: c for j, (c, _) in _apparier(communes, enfants[dep["code"]], str).items()}
+        commune_de = {communes[j]: c for j, (c, _) in apparier(communes, enfants[dep["code"]], str).items()}
         nos_arrs = [a for c in enfants[dep["code"]] for a in enfants.get(c["code"], [])]
         # Un arrondissement peut avoir changé de commune : on cherche dans tout le
         # département, avec une préférence pour la même commune.
-        rattache = _apparier(arrs, nos_arrs, lambda a: a.nom or f"{a.rang}e arrondissement", 0.85,
+        rattache = apparier(arrs, nos_arrs, lambda a: a.nom or f"{a.rang}e arrondissement", 0.85,
                              lambda a, u: 0.3 if u["parent"] == commune_de[a.commune]["code"] else 0)
         vus = set()
         for k, a in enumerate(arrs):
@@ -163,13 +178,13 @@ def comparer(loi: list[Arrondissement], unites: list[dict]) -> tuple[list[dict],
                     remarques.append(f"autre commune : {unite['name']} est dans {commune['name']} selon la loi, "
                                      f"dans {par_code[unite['parent']]['name']} chez nous")
             villages = enfants.get(unite["code"], []) if unite else []
-            trouves = _apparier(a.villages, villages, str, 0.8)
+            trouves = apparier(a.villages, villages, str, 0.8)
             base = dict(departement=dep["name"], commune=commune["name"],
                         arrondissement=unite["name"] if unite else nom_arr,
                         arrondissement_code=unite["code"] if unite else "", arrondissement_adugbo="")
             for m, nom in enumerate(a.villages):
                 u, s = trouves.get(m, (None, 0.0))
-                lignes.append(dict(base, nom_loi=nom, etat=("identique" if s == 1 else "proche") if u else "manquant",
+                lignes.append(dict(base, nom_loi=nom, etat=("identique" if s >= 1 else "proche") if u else "manquant",
                                    code=u["code"] if u else "", nom_adugbo=u["name"] if u else "", score=round(s, 2)))
             apparies = {id(u) for u, _ in trouves.values()}
             for u in villages:
@@ -190,7 +205,7 @@ def comparer(loi: list[Arrondissement], unites: list[dict]) -> tuple[list[dict],
             if not manquants or not hors:
                 continue
             cibles = [dict(par_code[h["code"]], _ligne=h) for h in hors]
-            for m, (u, s) in _apparier(manquants, cibles, lambda x: x["nom_loi"], 0.85).items():
+            for m, (u, s) in apparier(manquants, cibles, lambda x: x["nom_loi"], 0.85).items():
                 h = u["_ligne"]
                 manquants[m].update(etat="autre_arrondissement", code=h["code"], nom_adugbo=h["nom_adugbo"],
                                     arrondissement_adugbo=par_code[par_code[h["code"]]["parent"]]["name"],
