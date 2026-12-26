@@ -29,12 +29,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release list --limit 50 --json tagName -q '.[].tagName' | grep '^donnees-bj-' | head -n 1 || true)
+          # la version de données qu'attendent les cas partagés (spec/tests/cas.json)
+          version=$(python3 -c "import json; print(json.load(open('spec/tests/cas.json'))['data']['data_version'])")
+          tag=$(gh release list --limit 100 --json tagName -q '.[].tagName' | grep -x "donnees-bj-$version" || true)
           if [ -n "$tag" ] && gh release download "$tag" --pattern 'adugbo-bj-*.tar.gz' --dir "$RUNNER_TEMP"; then
             mkdir -p data/build
             tar -xzf "$RUNNER_TEMP"/adugbo-bj-*.tar.gz -C data/build
           else
-            echo "::warning::aucune archive adugbo-bj-*.tar.gz dans les publications donnees-bj-* : cas du Bénin ignorés"
+            echo "::warning::pas de publication donnees-bj-$version avec son archive : cas du Bénin ignorés"
           fi
       - run: npm ci --no-audit --no-fund
         working-directory: bindings/js

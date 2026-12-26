@@ -1,6 +1,6 @@
 {
-  "description": "Cas partagés : toute version du moteur (Rust, Python, JavaScript, PHP) doit donner ces résultats sur les données du Bénin 2026.12.0. Les codes sont ceux du registre data/registre/bj.csv.",
-  "data": { "country": "bj", "data_version": "2026.12.0" },
+  "description": "Cas partagés : toute version du moteur (Rust, Python, JavaScript, PHP) doit donner ces résultats sur les données du Bénin 2027.01.0. Les codes sont ceux du registre data/registre/bj.csv.",
+  "data": { "country": "bj", "data_version": "2027.01.0" },
   "cases": [
     { "id": "get-commune", "call": "get", "args": ["BJ0301"],
       "expect": { "name": "Abomey-Calavi", "level": 2, "parent": "BJ03" } },
@@ -14,7 +14,7 @@
     { "id": "ancestors", "call": "ancestors", "args": ["BJ030104040"],
       "expect": { "codes": ["BJ030104", "BJ0301", "BJ03", "BJ"] } },
     { "id": "breadcrumb", "call": "breadcrumb", "args": ["BJ030104040"],
-      "expect": "Atlantique > Abomey-Calavi > Godomey > Togoudo" },
+      "expect": "Atlantique > Abomey-Calavi > Godomey > Godomey-Togoudo" },
     { "id": "level-communes", "call": "level", "args": ["bj", 2], "expect": { "count": 77 } },
     { "id": "level-arrondissements", "call": "level", "args": ["bj", 3], "expect": { "count": 546 } },
 
@@ -29,7 +29,7 @@
     { "id": "search-dans-une-zone", "call": "search", "args": ["togoudo"], "options": { "within": "BJ0301" },
       "expect": { "first": "BJ030104040" } },
     { "id": "search-homonymes", "call": "search", "args": ["togoudo"],
-      "expect": { "contains": ["BJ030104040", "BJ030211", "BJ100703017"] } },
+      "expect": { "contains": ["BJ030104040", "BJ030211", "BJ030805013"] } },
 
     { "id": "locate-godomey", "call": "locate", "args": [6.407135, 2.33452],
       "expect": { "codes": { "1": "BJ03", "2": "BJ0301", "3": "BJ030104" }, "nearest": "BJ030104040" } },

@@ -57,7 +57,7 @@ def _sqlite(chemin: Path, f: Fabrication, contours: list[dict], meta: dict) -> N
         CREATE TABLE units (
             code TEXT PRIMARY KEY, country TEXT NOT NULL, level INTEGER NOT NULL,
             kind TEXT NOT NULL, name TEXT NOT NULL, parent TEXT REFERENCES units(code),
-            aliases TEXT NOT NULL, names TEXT NOT NULL, lon REAL NOT NULL, lat REAL NOT NULL,
+            aliases TEXT NOT NULL, names TEXT NOT NULL, lon REAL, lat REAL,
             has_boundary INTEGER NOT NULL, active INTEGER NOT NULL, replaced_by TEXT,
             population INTEGER, population_year INTEGER, verified INTEGER NOT NULL,
             sources TEXT NOT NULL
@@ -77,7 +77,7 @@ def _sqlite(chemin: Path, f: Fabrication, contours: list[dict], meta: dict) -> N
     d = lambda v: json.dumps(v, ensure_ascii=False)
     db.executemany("INSERT INTO units VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
         (u["code"], u["country"], u["level"], u["kind"], u["name"], u["parent"], d(u["aliases"]),
-         d(u["names"]), u["center"][0], u["center"][1], int(u["has_boundary"]), int(u["active"]),
+         d(u["names"]), *(u["center"] or (None, None)), int(u["has_boundary"]), int(u["active"]),
          u["replaced_by"], u["population"], u["population_year"], int(u["verified"]), d(u["sources"]))
         for u in f.units])
     db.executemany("INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?)", [

@@ -24,6 +24,7 @@ from ..modele import Fabrication, Rapport, unite
 from ..osm import LieuOSM, date_osm, lire_lieux
 from ..registre import Registre
 from ..texte import a_des_accents, cle, est_abime, motif_abime
+from . import bj_loi
 
 PAYS = "bj"
 ANNEE_POPULATION = 2024
@@ -196,22 +197,38 @@ def construire(sources: Path, registre: Registre, corrections: Path, config: dic
     # Arrondissements
     arrs = _arrondissements(sources, idx_communes, noms_communes, commune_qid, wd, lieux,
                             corr, registre, r)
+    loi = bj_loi.lire(bj_loi.texte_du_pdf(sources / PDF_LOI))
+    for e in bj_loi.ecarts(loi):
+        r.note("Loi : nombre de villages lus différent du nombre annoncé", e)
+    paires, remplaces = _loi_arrondissements(loi, arrs, units, registre, r)
     for a in arrs:
         units.append(a["unit"])
         boundaries.append((a["unit"]["code"], 3, a["unit"]["name"], a["geom"]))
     idx_arr = Index([(a["unit"]["code"], a["geom"]) for a in arrs])
 
     # Villages, quartiers et lieux-dits
-    villages, places = _villages(lieux, pays_prep, idx_arr, registre, r)
+    villages_osm, places = _villages(lieux, pays_prep, idx_arr, registre, r)
+    # La loi fait la liste des villages ; OSM donne leur position quand il les connaît.
+    contours = {a["unit"]["code"]: a["geom"] for a in arrs}
+    villages, places, remplaces_v = _loi_villages(paires, villages_osm, places, contours, noms_communes,
+                                                  registre, r)
+    remplaces.update(remplaces_v)
     units.extend(villages)
 
-    # Lieux du registre absents de cette fabrication : conservés, inactifs.
+    # Lieux du registre absents de cette fabrication : conservés, inactifs, avec
+    # leur remplaçant quand il existe (arrondissement changé de commune, village
+    # rattaché par la loi à un autre arrondissement).
     kinds = {n["level"]: n["kind"] for n in config["levels"]}
     for e in registre.disparus():
+        remplacant = remplaces.get(e.code)
+        if remplacant is None and e.parent in remplaces:
+            remplacant = registre.code_de(remplaces[e.parent], e.key)
         units.append(unite(code=e.code, country=PAYS, level=e.level, kind=kinds[e.level],
-                           name=e.name, parent=e.parent, center=[e.lon, e.lat],
-                           has_boundary=False, active=False, verified=False))
-        r.note("Lieux disparus depuis la fabrication précédente", f"{e.code} {e.name}")
+                           name=e.name, parent=e.parent,
+                           center=None if e.lon is None else [e.lon, e.lat],
+                           has_boundary=False, active=False, replaced_by=remplacant, verified=False))
+        r.note("Lieux disparus depuis la fabrication précédente",
+               f"{e.code} {e.name}" + (f" → {remplacant}" if remplacant else ""))
 
     units.sort(key=lambda u: u["code"])
     for niveau, n in sorted(Counter(u["level"] for u in units if u["active"]).items()):
@@ -498,7 +515,8 @@ def _villages(lieux: list[LieuOSM], pays_prep, idx_arr: Index, registre: Registr
             rep = g[0]
             fusionnes += len(g) - 1
             cle_registre = k if len(grappes) == 1 or i == 1 else f"{k} {i}"
-            code = registre.code_pour(arr, 4, cle_registre, rep.name, rep.lon, rep.lat, chiffres=3)
+            # Pas de nouveau code ici : seuls les villages de la loi en reçoivent.
+            code = registre.code_de(arr, cle_registre)
             alias, noms = [], {}
             for l in g:
                 alias.extend([l.name, *l.aliases])
@@ -537,3 +555,195 @@ SOURCES = [
      "url": "https://download.geofabrik.de/africa/benin.html",
      "attribution": "© les contributeurs d'OpenStreetMap"},
 ]
+
+
+# ---------------------------------------------------------------- loi n° 2013-05
+
+PDF_LOI = "loi/liste-5290-villages-quartiers.pdf"
+SEUIL_ARRONDISSEMENT = 0.85   # rapprochement d'un arrondissement de la loi avec un contour
+SEUIL_MEME_ARR = 0.88         # village de la loi ↔ point OSM du même arrondissement
+SEUIL_MEME_COMMUNE = 0.92     # ↔ point OSM d'un autre arrondissement de la commune
+SEUIL_LIEU_DIT = 0.95         # ↔ hameau ou lieu-dit OSM
+
+
+def _loi_arrondissements(loi, arrs: list[dict], units: list[dict], registre: Registre, r: Rapport):
+    """Rapproche les arrondissements de la loi des contours, et applique la loi.
+
+    La loi décide de la commune et, pour un contour sans équivalent dans la
+    loi, du nom. Renvoie [(arrondissement de la loi, unité)] et les codes
+    remplacés {ancien: nouveau}.
+    """
+    deps = [u for u in units if u["level"] == 1]
+    communes = [u for u in units if u["level"] == 2]
+    noms_dep = list(dict.fromkeys(a.departement for a in loi))
+    dep_de = {noms_dep[i]: d for i, (d, _) in bj_loi.apparier(noms_dep, deps, str).items()}
+    paires, remplaces = [], {}
+    for nom_dep, dep in dep_de.items():
+        les_arrs = [a for a in loi if a.departement == nom_dep]
+        noms_com = list(dict.fromkeys(a.commune for a in les_arrs))
+        sous = [c for c in communes if c["parent"] == dep["code"]]
+        com_de = {noms_com[i]: c for i, (c, _) in bj_loi.apparier(noms_com, sous, str).items()}
+        nos = [x["unit"] for x in arrs if x["unit"]["parent"] in {c["code"] for c in sous}]
+        trouves = bj_loi.apparier(les_arrs, nos, lambda a: a.libelle, SEUIL_ARRONDISSEMENT,
+                                  lambda a, u: 0.3 if u["parent"] == com_de[a.commune]["code"] else 0)
+        pris = {id(u) for u, _ in trouves.values()}
+        restes_loi = [k for k in range(len(les_arrs)) if k not in trouves]
+        restes = [u for u in nos if id(u) not in pris]
+        # Un seul arrondissement de chaque côté dans la même commune : le même
+        # contour sous un autre nom (geoBoundaries « Natitingou IV » = Péporiyakou).
+        for k in list(restes_loi):
+            a = les_arrs[k]
+            ici = [u for u in restes if u["parent"] == com_de[a.commune]["code"]]
+            if len(ici) == 1 and sum(les_arrs[j].commune == a.commune for j in restes_loi) == 1:
+                u = ici[0]
+                nom = next((v for v in a.villages if bj_loi.cle_loi(v) == bj_loi.cle_loi(a.nom)), a.nom.title())
+                r.note("Arrondissements : renommés d'après la loi (même contour, autre nom)",
+                       f"{u['code']} « {u['name']} » → « {nom} »")
+                u["aliases"] = [x for x in [u["name"], *u["aliases"]] if x != nom]
+                u["name"] = nom
+                trouves[k] = (u, 0.0)
+                restes_loi.remove(k)
+                restes.remove(u)
+        for k in restes_loi:
+            r.note("Arrondissements de la loi sans contour", f"{les_arrs[k].commune} / {les_arrs[k].libelle}")
+        for u in restes:
+            r.note("Arrondissements sans équivalent dans la loi", f"{u['code']} « {u['name']} »")
+        for k, (u, _) in sorted(trouves.items()):
+            a = les_arrs[k]
+            commune = com_de[a.commune]
+            if u["parent"] != commune["code"]:
+                ancien = u["code"]
+                lon, lat = u["center"]
+                u["code"] = registre.code_pour(commune["code"], 3, cle(u["name"]), u["name"], lon, lat, chiffres=2)
+                u["parent"] = commune["code"]
+                registre.vus.discard(ancien)
+                remplaces[ancien] = u["code"]
+                r.note("Arrondissements : changés de commune d'après la loi",
+                       f"{ancien} « {u['name']} » → {u['code']} ({commune['name']})")
+            paires.append((a, u))
+    return paires, remplaces
+
+
+def _variantes(nom: str, *englobants: str) -> tuple[str, ...]:
+    """Le nom, et le même sans le nom de l'arrondissement ou de la commune qui
+    le précède ou le suit : la loi écrit « Godomey-Togoudo », OSM « Togoudo »."""
+    k = cle(nom)
+    v = [nom]
+    for e in englobants:
+        e = cle(e)
+        if k.startswith(e + " ") and len(k) > len(e) + 2:
+            v.append(k[len(e) + 1:])
+        if k.endswith(" " + e) and len(k) > len(e) + 2:
+            v.append(k[: -len(e) - 1])
+    return tuple(v)
+
+
+def _loi_villages(paires, villages: list[dict], places: list[dict], contours: dict, noms_communes: dict,
+                  registre: Registre, r: Rapport):
+    """Les villages et quartiers de la loi, avec la position OSM quand on la trouve.
+
+    Renvoie (villages, lieux-dits, codes remplacés). Un point OSM « village »
+    absent de la loi devient un lieu-dit ; s'il avait un code, celui-ci reste
+    au registre et la fabrication le garde inactif.
+    """
+    commune_de = {u["code"]: u["parent"] for _, u in paires}
+    par_arr: dict[str, list[dict]] = defaultdict(list)
+    for v in villages:
+        par_arr[v["parent"]].append(v)
+    lieux_par_arr: dict[str, list[dict]] = defaultdict(list)
+    for p in places:
+        if p["kind"] in ("hameau", "lieu_dit"):
+            lieux_par_arr[p["unit"]].append(p)
+    variantes = {(i, j): _variantes(nom, u["name"], *u["aliases"], noms_communes[u["parent"]])
+                 for i, (a, u) in enumerate(paires) for j, nom in enumerate(a.villages)}
+    pris: set[int] = set()
+    choix: dict[tuple[int, int], tuple[dict, float, str]] = {}
+
+    def proche(cle_village, point) -> float:
+        """Hors de l'arrondissement de la loi, un point doit en rester à moins de RATTACHEMENT_M."""
+        if point.get("parent", point.get("unit")) == paires[cle_village[0]][1]["code"]:
+            return 0
+        lon, lat = point["center"]
+        loin = contours[paires[cle_village[0]][1]["code"]].distance(Point(lon, lat)) * 111_000
+        return 0 if loin <= RATTACHEMENT_M else -10
+
+    def passe(groupes, seuil, origine, bonus=None):
+        for cles, cands in groupes:
+            libres = [c for c in cands if id(c) not in pris]
+            noms = [n for n in cles if n not in choix]
+            if not libres or not noms:
+                continue
+            for m, (c, sc) in bj_loi.apparier(noms, libres, variantes.__getitem__, seuil, bonus).items():
+                choix[noms[m]] = (c, sc, origine)
+                pris.add(id(c))
+
+    par_paire = defaultdict(list)
+    for i, (a, _) in enumerate(paires):
+        par_paire[i] = [(i, j) for j in range(len(a.villages))]
+    # 1. même arrondissement ; 2. autre arrondissement de la commune, mais tout près ;
+    # 3. hameau ou lieu-dit OSM du même arrondissement.
+    passe([(par_paire[i], par_arr[u["code"]]) for i, (_, u) in enumerate(paires)], SEUIL_MEME_ARR, "arrondissement")
+    noms_c, cands_c = defaultdict(list), defaultdict(list)
+    for i, (_, u) in enumerate(paires):
+        noms_c[u["parent"]].extend(par_paire[i])
+        cands_c[u["parent"]].extend(par_arr[u["code"]])
+    passe([(noms_c[c], cands_c[c]) for c in noms_c], SEUIL_MEME_COMMUNE, "commune", proche)
+    passe([(par_paire[i], lieux_par_arr[u["code"]]) for i, (_, u) in enumerate(paires)], SEUIL_LIEU_DIT, "lieu-dit")
+
+    resultat, remplaces, attribues = [], {}, set()
+    proches = sans_position = 0
+    for i, (a, arr) in enumerate(paires):
+        vus = Counter()
+        for j, nom in enumerate(a.villages):
+            k = cle(nom)
+            vus[k] += 1
+            if vus[k] > 1:
+                k = f"{k} {vus[k]}"
+            point, sc, origine = choix.get((i, j), (None, 0.0, None))
+            ancien = point.get("code") if point else None
+            lon, lat = point["center"] if point else (None, None)
+            if ancien and point["parent"] == arr["code"] and ancien not in attribues:
+                code = ancien
+                registre.vus.add(code)
+            else:
+                code = registre.code_pour(arr["code"], 4, k, nom, lon, lat, chiffres=3)
+                if code in attribues:  # clé déjà prise par un autre village de la loi
+                    code = registre.code_pour(arr["code"], 4, f"{k} loi", nom, lon, lat, chiffres=3)
+                if ancien:
+                    remplaces[ancien] = code
+            attribues.add(code)
+            sources = {"loi": "2013-05"}
+            alias, noms = [], {}
+            if point is not None:
+                sources.update(point["sources"])
+                alias = [point["name"], *point["aliases"]]
+                noms = point["names"]
+                if sc < 1:
+                    proches += 1
+                    r.note("Villages : orthographe de la loi retenue, celle d'OSM en alias (à vérifier)",
+                           f"{code} « {nom} » ← « {point['name']} » ({origine}, {sc:.2f})")
+            else:
+                sans_position += 1
+            resultat.append(unite(code=code, country=PAYS, level=4,
+                                  kind="quartier" if a.quartiers else "village", name=nom,
+                                  parent=arr["code"], center=point["center"] if point else None,
+                                  has_boundary=False, aliases=alias, names=noms, verified=True,
+                                  sources=sources))
+
+    # Points OSM non retenus : lieux-dits. Les hameaux devenus villages quittent les lieux-dits.
+    lieux = [p for p in places if id(p) not in pris]
+    hors_loi = 0
+    for v in villages:
+        if id(v) in pris:
+            continue
+        hors_loi += 1
+        premier = v["sources"]["osm"].split(";")[0]
+        lieux.append({"id": f"osm:{premier}", "country": PAYS, "kind": "lieu_dit", "name": v["name"],
+                      "unit": v["parent"], "aliases": v["aliases"], "names": v["names"],
+                      "center": v["center"], "sources": v["sources"]})
+    lieux.sort(key=lambda p: p["id"])
+    r.compte("villages_loi", len(resultat))
+    r.compte("villages_loi_localises", len(resultat) - sans_position)
+    r.compte("villages_loi_orthographe_voisine", proches)
+    r.compte("villages_osm_hors_loi_devenus_lieux_dits", hors_loi)
+    return resultat, lieux, remplaces

@@ -243,11 +243,10 @@ impl Adugbo {
     }
 
     /// Point représentatif d'un lieu (toujours à l'intérieur de son contour).
+    /// `None` aussi pour un lieu qui n'est pas encore localisé.
     pub fn centroid(&self, code: &str) -> Option<Coord> {
-        self.get(code).map(|u| Coord {
-            lat: u.lat(),
-            lon: u.lon(),
-        })
+        let (lat, lon) = self.get(code)?.lat_lon()?;
+        Some(Coord { lat, lon })
     }
 
     /// Le point est-il dans ce lieu ? `None` si le lieu n'a pas de contour.
@@ -304,9 +303,12 @@ impl Adugbo {
                 let nearest = self
                     .children(&u.code)
                     .into_iter()
-                    .map(|v| Nearby {
-                        unit: v,
-                        distance_m: distance_m(lat, lon, v.lat(), v.lon()),
+                    .filter_map(|v| {
+                        let (vlat, vlon) = v.lat_lon()?;
+                        Some(Nearby {
+                            unit: v,
+                            distance_m: distance_m(lat, lon, vlat, vlon),
+                        })
                     })
                     .min_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
                 return Some(Location {
@@ -326,9 +328,12 @@ impl Adugbo {
             .units
             .iter()
             .filter(|u| u.active && u.level == level)
-            .map(|u| Nearby {
-                unit: u,
-                distance_m: distance_m(lat, lon, u.lat(), u.lon()),
+            .filter_map(|u| {
+                let (ulat, ulon) = u.lat_lon()?;
+                Some(Nearby {
+                    unit: u,
+                    distance_m: distance_m(lat, lon, ulat, ulon),
+                })
             })
             .collect();
         v.sort_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
@@ -342,9 +347,12 @@ impl Adugbo {
             .units
             .iter()
             .filter(|u| u.active && level.map_or(true, |l| u.level == l))
-            .map(|u| Nearby {
-                unit: u,
-                distance_m: distance_m(lat, lon, u.lat(), u.lon()),
+            .filter_map(|u| {
+                let (ulat, ulon) = u.lat_lon()?;
+                Some(Nearby {
+                    unit: u,
+                    distance_m: distance_m(lat, lon, ulat, ulon),
+                })
             })
             .filter(|x| x.distance_m <= km * 1000.0)
             .collect();
@@ -353,9 +361,11 @@ impl Adugbo {
     }
 
     /// Distance à vol d'oiseau entre les centres de deux lieux, en mètres.
+    /// `None` si l'un des deux est inconnu ou pas encore localisé.
     pub fn distance(&self, a: &str, b: &str) -> Option<f64> {
-        let (a, b) = (self.get(a)?, self.get(b)?);
-        Some(distance_m(a.lat(), a.lon(), b.lat(), b.lon()))
+        let (alat, alon) = self.get(a)?.lat_lon()?;
+        let (blat, blon) = self.get(b)?.lat_lon()?;
+        Some(distance_m(alat, alon, blat, blon))
     }
 }
 

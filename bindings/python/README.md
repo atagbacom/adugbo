@@ -6,7 +6,8 @@ main, validation et écriture d'adresses. Le moteur est en Rust et compilé dans
 le paquet, donc aucune dépendance à installer et rien à télécharger à l'usage.
 
 Commence par le Bénin : 12 départements, 77 communes, 546 arrondissements,
-4 503 villages et quartiers, 8 692 lieux-dits.
+les 5 290 villages et quartiers de ville de la loi n° 2013-05, et 10 555
+lieux-dits (données 2027.01.0).
 
 ```sh
 pip install "atagba-adugbo[bj]"          # moteur + données du Bénin

@@ -15,6 +15,10 @@ from pathlib import Path
 COLONNES = ["code", "parent", "level", "key", "name", "lon", "lat", "created"]
 
 
+def _nombre(texte: str) -> float | None:
+    return float(texte) if texte else None
+
+
 @dataclass
 class Entree:
     code: str
@@ -22,8 +26,8 @@ class Entree:
     level: int
     key: str
     name: str
-    lon: float
-    lat: float
+    lon: float | None  # vide pour un village connu par la loi mais pas localisé
+    lat: float | None
     created: str
 
 
@@ -45,7 +49,7 @@ class Registre:
                     e = Entree(
                         code=ligne["code"], parent=ligne["parent"], level=int(ligne["level"]),
                         key=ligne["key"], name=ligne["name"],
-                        lon=float(ligne["lon"]), lat=float(ligne["lat"]), created=ligne["created"],
+                        lon=_nombre(ligne["lon"]), lat=_nombre(ligne["lat"]), created=ligne["created"],
                     )
                     registre._ajouter(e)
         return registre
@@ -61,7 +65,7 @@ class Registre:
         self._dernier[e.parent] = max(self._dernier.get(e.parent, 0), numero)
 
     def code_pour(self, parent: str, level: int, key: str, name: str,
-                  lon: float, lat: float, chiffres: int) -> str:
+                  lon: float | None, lat: float | None, chiffres: int) -> str:
         """Code du lieu (parent, key) : celui du registre, ou un nouveau."""
         existant = self._par_cle.get((parent, key))
         if existant:
@@ -71,11 +75,16 @@ class Registre:
         if numero >= 10 ** chiffres:
             raise ValueError(f"plus de numéro libre sous {parent}")
         code = f"{parent}{numero:0{chiffres}d}"
-        self._ajouter(Entree(code, parent, level, key, name, round(lon, 6), round(lat, 6),
+        self._ajouter(Entree(code, parent, level, key, name,
+                             None if lon is None else round(lon, 6), None if lat is None else round(lat, 6),
                              date.today().isoformat()))
         self.vus.add(code)
         self.nouveaux.append(code)
         return code
+
+    def code_de(self, parent: str, key: str) -> str | None:
+        """Code déjà attribué à (parent, key), s'il existe."""
+        return self._par_cle.get((parent, key))
 
     def disparus(self) -> list[Entree]:
         """Lieux du registre absents de cette fabrication."""
@@ -88,4 +97,5 @@ class Registre:
             w.writerow(COLONNES)
             for code in sorted(self.entrees):
                 e = self.entrees[code]
-                w.writerow([e.code, e.parent, e.level, e.key, e.name, e.lon, e.lat, e.created])
+                w.writerow([e.code, e.parent, e.level, e.key, e.name,
+                            "" if e.lon is None else e.lon, "" if e.lat is None else e.lat, e.created])

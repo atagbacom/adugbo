@@ -61,7 +61,7 @@ def executer(ref, call, args):
         codes = {str(u["level"]): c for c, u in actifs.items()
                  if 1 <= u["level"] <= 3 and c in contours and contours[c].contains(p)}
         arr = codes.get("3")
-        villages = [u for u in actifs.values() if u["level"] == 4 and u["parent"] == arr]
+        villages = [u for u in actifs.values() if u["level"] == 4 and u["parent"] == arr and u["center"]]
         proche = min(villages, key=lambda u: (u["center"][0] - lon) ** 2 + (u["center"][1] - lat) ** 2)
         return {"codes": codes, "nearest": proche["code"]}
     raise AssertionError(call)

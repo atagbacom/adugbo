@@ -39,7 +39,7 @@ def test_effectifs_officiels(units):
     assert actifs[1] == 12
     assert actifs[2] == 77
     assert actifs[3] == 546
-    assert actifs[4] > 4000
+    assert actifs[4] == 5290  # loi n° 2013-05
 
 
 def test_conformes_au_schema(units, places):
@@ -76,6 +76,8 @@ def test_aucun_nom_abime(units, places):
 def test_points_au_benin(units, places):
     # boîte englobante du Bénin, avec une marge
     for x in [*units, *places]:
+        if x["center"] is None:  # village de la loi pas encore localisé
+            continue
         lon, lat = x["center"]
         assert 0.7 <= lon <= 3.9 and 6.1 <= lat <= 12.5, x
 
@@ -83,11 +85,36 @@ def test_points_au_benin(units, places):
 def test_villages_dans_leur_arrondissement(par_code):
     """Le centre d'un village est proche de celui de son arrondissement (moins de 60 km)."""
     for u in par_code.values():
-        if u["level"] == 4:
+        if u["level"] == 4 and u["center"] is not None:
             p = par_code[u["parent"]]
             dlat = math.radians(u["center"][1] - p["center"][1])
             dlon = math.radians(u["center"][0] - p["center"][0]) * math.cos(math.radians(p["center"][1]))
             assert 6371 * math.hypot(dlat, dlon) < 60, u["code"]
+
+
+def test_villages_de_la_loi(units, par_code):
+    """Les villages et quartiers actifs sont ceux de la loi n° 2013-05 : 5 290, tous vérifiés."""
+    villages = [u for u in units if u["level"] == 4 and u["active"]]
+    assert len(villages) == 5290
+    assert all(u["verified"] and u["sources"].get("loi") == "2013-05" for u in villages)
+    assert sum(u["kind"] == "quartier" for u in villages) > 0
+    assert sum(u["center"] is not None for u in villages) > 2500
+
+
+def test_codes_remplaces(par_code):
+    """Un code inactif garde sa place ; son remplaçant, s'il en a un, est actif et du même niveau."""
+    for u in par_code.values():
+        if u["active"]:
+            assert u["replaced_by"] is None, u["code"]
+        elif u["replaced_by"]:
+            r = par_code[u["replaced_by"]]
+            assert r["active"] and r["level"] == u["level"], u["code"]
+
+
+def test_registre_complet(par_code):
+    """Tout code jamais attribué figure dans les données, actif ou non."""
+    registre = (RACINE / "data" / "registre" / "bj.csv").read_text(encoding="utf-8").splitlines()[1:]
+    assert {ligne.split(",")[0] for ligne in registre} <= set(par_code)
 
 
 def test_lieux_dits_rattaches(par_code, places):

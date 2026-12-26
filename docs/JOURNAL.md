@@ -1,5 +1,38 @@
 # Journal
 
+## 26 décembre 2026 — la loi fait la liste des villages (données 2027.01.0)
+
+La liste annexée à la loi n° 2013-05 (5 290 villages et quartiers de ville,
+`data/sources/bj/loi/`) a montré que nos 4 503 « villages » OSM n'en
+contenaient qu'environ 2 700 ; les autres étaient des hameaux, des lieux-dits
+ou des variantes. Décision : **la loi est la référence du niveau 4**.
+
+| | 2026.12.0 | 2027.01.0 |
+|---|---|---|
+| Villages et quartiers actifs | 4 503, OSM, non vérifiés | **5 290**, loi, vérifiés |
+| dont localisés | 4 503 | 2 640 (point OSM retrouvé) |
+| Lieux-dits | 8 692 | 10 555 (dont 2 152 anciens « villages » OSM hors loi) |
+| Codes inactifs conservés | 0 | 2 427, dont 275 avec leur remplaçant |
+
+- Un village de la loi reprend le code et la position d'un point OSM du même
+  arrondissement (ressemblance ≥ 0,88), d'un autre arrondissement de la même
+  commune s'il est à moins de 2 km (≥ 0,92), ou d'un hameau OSM (≥ 0,95). Le
+  nom est celui de la loi, celui d'OSM passe en alias (148 cas listés « à
+  vérifier » dans le rapport). « Godomey-Togoudo » (loi) = « Togoudo » (OSM) :
+  le nom de l'arrondissement en préfixe est ignoré.
+- Sans point fiable, un village est publié **sans position** (`center: null`) :
+  trouvable par son nom et son arrondissement, ignoré par le GPS. Le format, le
+  moteur et le registre l'acceptent désormais.
+- Arrondissements, d'après la loi : Adohoun passe de Lokossa à Athiémé
+  (BJ090601 → BJ090105), Tchoumi-Tchoumi de Boukoumbé à Natitingou
+  (BJ020108 → BJ020609) ; « Natitingou IV » (geoBoundaries) est renommé
+  Péporiyakou (son contour contient Toroubou, village de Péporiyakou), et
+  « Dogbo » devient Tota.
+- Le registre n'a reçu que des ajouts ; une seconde fabrication donne les mêmes
+  fichiers et aucun nouveau code.
+- Cas partagés mis à jour : « Godomey-Togoudo », et le Togoudo de Gbéko (hors
+  loi) remplacé par celui de Hékanmè (BJ030805013).
+
 ## 25 décembre 2026 — démarrage
 
 - Projet sorti de `projets/nouveau` (notes du 11 décembre) vers `produits/adugbo`.
