@@ -28,3 +28,18 @@ def test_motif_ne_reconnait_pas_un_autre_nom():
 def test_accents():
     assert a_des_accents("Ouémé")
     assert not a_des_accents("Oueme")
+
+
+def test_cle_phonetique_exemples_de_reference():
+    """Les mêmes exemples que le moteur Rust (core/tests/phonetique.rs)."""
+    import json
+    from pathlib import Path
+
+    from adugbo_pipeline.texte import cle_phonetique
+    d = json.loads((Path(__file__).resolve().parents[3] / "spec/tests/phonetique.json").read_text(encoding="utf-8"))
+    for c in d["cles"]:
+        assert cle_phonetique(c["nom"]) == c["cle"], c["nom"]
+    for a, b in d["egales"]:
+        assert cle_phonetique(a) == cle_phonetique(b), (a, b)
+    for a, b in d["differentes"]:
+        assert cle_phonetique(a) != cle_phonetique(b), (a, b)

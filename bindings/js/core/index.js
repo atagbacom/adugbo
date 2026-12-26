@@ -171,6 +171,7 @@ export class Adugbo {
 
   // ------------------------------------------------------------ rattachement
   normalize(text, { level } = {}) { return this.call("normalize", { text, level }); }
+  phoneticKey(text) { return this.call("phonetic_key", { text }); }
   match(text, { level, within, country } = {}) { return this.call("match_name", { text, level, within, country }); }
   /** Une ligne entière : `["Atlantique", "Abomey-Calavi", "Godomey"]` (dès le niveau 1) ou `{ 2: "Cotonou", 4: "Togoudo" }`. */
   matchHierarchy(levels, { country } = {}) { return this.call("match_hierarchy", { levels: niveauxDe(levels), country }); }

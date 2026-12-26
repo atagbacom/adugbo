@@ -297,6 +297,7 @@ pub fn call(a: &mut Adugbo, method: &str, args: &Value) -> R {
 
         // rattachement
         "normalize" => json!(a.normalize(x.str("text")?, x.opt_level("level")?)),
+        "phonetic_key" => json!(crate::text::phonetic_key(x.str("text")?)),
         "match" | "match_name" => matched(&a.match_name(x.str("text")?, &x.options(10)?)),
         "match_hierarchy" => {
             let n = niveaux(

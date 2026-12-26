@@ -1,0 +1,281 @@
+{
+ "description": "Clé phonétique (spec/FONCTIONS.md) : toute implémentation doit donner exactement ces clés.",
+ "cles": [
+  {
+   "nom": "Koara-Tédji",
+   "cle": "kuarateji"
+  },
+  {
+   "nom": "Kouara Tédji",
+   "cle": "kuarateji"
+  },
+  {
+   "nom": "Kwara Tégui",
+   "cle": "kuarategi"
+  },
+  {
+   "nom": "Tchaourou",
+   "cle": "xauru"
+  },
+  {
+   "nom": "Chaourou",
+   "cle": "xauru"
+  },
+  {
+   "nom": "Hinzoumè",
+   "cle": "izume"
+  },
+  {
+   "nom": "Hinzounmè",
+   "cle": "izume"
+  },
+  {
+   "nom": "Sèkondji",
+   "cle": "sekoji"
+  },
+  {
+   "nom": "Sèkodji",
+   "cle": "sekoji"
+  },
+  {
+   "nom": "Dokomey",
+   "cle": "dokome"
+  },
+  {
+   "nom": "Dokomè",
+   "cle": "dokome"
+  },
+  {
+   "nom": "Atrokpo-Codji",
+   "cle": "atrokpokoji"
+  },
+  {
+   "nom": "Atrokpocodji",
+   "cle": "atrokpokoji"
+  },
+  {
+   "nom": "Gohomey Centre",
+   "cle": "gome"
+  },
+  {
+   "nom": "Gohomey",
+   "cle": "gome"
+  },
+  {
+   "nom": "Guéra-N’kali",
+   "cle": "gerankali"
+  },
+  {
+   "nom": "Guéra-Nkali",
+   "cle": "gerankali"
+  },
+  {
+   "nom": "Kandi 1",
+   "cle": "kadi1"
+  },
+  {
+   "nom": "Kandi I",
+   "cle": "kadi1"
+  },
+  {
+   "nom": "Kandi II",
+   "cle": "kadi2"
+  },
+  {
+   "nom": "Péhunco I",
+   "cle": "peuko1"
+  },
+  {
+   "nom": "Péhunco II",
+   "cle": "peuko2"
+  },
+  {
+   "nom": "Sondo",
+   "cle": "sodo"
+  },
+  {
+   "nom": "Soundou",
+   "cle": "sudu"
+  },
+  {
+   "nom": "Houègamey",
+   "cle": "uegame"
+  },
+  {
+   "nom": "Ouègamè",
+   "cle": "uegame"
+  },
+  {
+   "nom": "Agonmé",
+   "cle": "agome"
+  },
+  {
+   "nom": "Agonmey",
+   "cle": "agome"
+  },
+  {
+   "nom": "Koukontouga",
+   "cle": "kukotuga"
+  },
+  {
+   "nom": "Koukountouga",
+   "cle": "kukutuga"
+  },
+  {
+   "nom": "Cocotomey",
+   "cle": "kokotome"
+  },
+  {
+   "nom": "Kokotomè",
+   "cle": "kokotome"
+  },
+  {
+   "nom": "Quénum",
+   "cle": "kenum"
+  },
+  {
+   "nom": "Kénoum",
+   "cle": "kenum"
+  },
+  {
+   "nom": "Philippe",
+   "cle": "filipe"
+  },
+  {
+   "nom": "Djougou",
+   "cle": "jugu"
+  },
+  {
+   "nom": "Ouidah",
+   "cle": "uida"
+  },
+  {
+   "nom": "Widah",
+   "cle": "uida"
+  },
+  {
+   "nom": "Abomey-Calavi",
+   "cle": "abomekalavi"
+  },
+  {
+   "nom": "Abomè Kalavi",
+   "cle": "abomekalavi"
+  },
+  {
+   "nom": "Gbanbanga",
+   "cle": "gbabaga"
+  },
+  {
+   "nom": "Ggangbanga",
+   "cle": "gagbaga"
+  },
+  {
+   "nom": "Centre",
+   "cle": "centre"
+  },
+  {
+   "nom": "Godomey-Togoudo",
+   "cle": "godometogudo"
+  },
+  {
+   "nom": "Zè",
+   "cle": "ze"
+  },
+  {
+   "nom": "Kpinnou",
+   "cle": "kpinu"
+  },
+  {
+   "nom": "Aguégués",
+   "cle": "ageges"
+  },
+  {
+   "nom": "Agèguè",
+   "cle": "agege"
+  },
+  {
+   "nom": "Bohicon",
+   "cle": "buikon"
+  },
+  {
+   "nom": "Bohikon",
+   "cle": "buikon"
+  }
+ ],
+ "egales": [
+  [
+   "Koara-Tédji",
+   "Kouara Tédji"
+  ],
+  [
+   "Tchaourou",
+   "Chaourou"
+  ],
+  [
+   "Hinzoumè",
+   "Hinzounmè"
+  ],
+  [
+   "Sèkondji",
+   "Sèkodji"
+  ],
+  [
+   "Dokomey",
+   "Dokomè"
+  ],
+  [
+   "Atrokpo-Codji",
+   "Atrokpocodji"
+  ],
+  [
+   "Gohomey Centre",
+   "Gohomey"
+  ],
+  [
+   "Guéra-N’kali",
+   "Guéra-Nkali"
+  ],
+  [
+   "Kandi 1",
+   "Kandi I"
+  ],
+  [
+   "Houègamey",
+   "Ouègamè"
+  ],
+  [
+   "Agonmé",
+   "Agonmey"
+  ],
+  [
+   "Cocotomey",
+   "Kokotomè"
+  ],
+  [
+   "Ouidah",
+   "Widah"
+  ],
+  [
+   "Abomey-Calavi",
+   "Abomè Kalavi"
+  ],
+  [
+   "Bohicon",
+   "Bohikon"
+  ]
+ ],
+ "differentes": [
+  [
+   "Péhunco I",
+   "Péhunco II"
+  ],
+  [
+   "Kandi I",
+   "Kandi II"
+  ],
+  [
+   "Sondo",
+   "Soundou"
+  ]
+ ]
+}

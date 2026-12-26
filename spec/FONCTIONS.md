@@ -64,6 +64,7 @@ Conventions communes :
 | Fonction | Rôle | Version |
 |---|---|---|
 | `normalize(texte)` | nom officiel bien écrit | V1 |
+| `phonetic_key(texte)` | clé phonétique : deux orthographes d'un même nom donnent la même (voir plus bas) | V1 |
 | `match(texte)` | rattachement au lieu officiel, avec un score et des alternatives | V1 |
 | `match_hierarchy(niveaux…)` | rattachement d'une ligne complète, avec contrôle de cohérence | V1 |
 | `match_batch(lignes)` | des milliers de lignes d'un coup | V1 |
@@ -108,6 +109,37 @@ Conventions communes :
 | `export(code, format)` | CSV, GeoJSON, SQLite, JSON | V1 |
 | `export_kobo(code)` / `export_odk(code)` | listes en cascade prêtes à importer | V1 |
 | `export_subset(codes)` | fichier allégé pour le mobile | Plus tard |
+
+## Clé phonétique
+
+Les noms béninois s'écrivent de plusieurs façons (« Koara-Tédji », « Kouara
+Tédji » ; « Hinzoumè », « Hinzounmè »). La clé phonétique les ramène à une même
+forme. La recherche et le rattachement s'en servent en plus de la clé
+ordinaire. Toute implémentation doit donner exactement les clés de
+[`tests/phonetique.json`](tests/phonetique.json).
+
+1. Partir de la clé ordinaire : minuscules, sans accents, tout ce qui n'est ni
+   lettre ni chiffre devient un espace.
+2. Mot par mot : ignorer `centre` et `center` ; un chiffre romain de `i` à `x`
+   devient son nombre (`ii` → `2`) ; un nombre reste tel quel.
+3. Pour les autres mots, dans cet ordre :
+   1. `tch` → `x`, `ch` → `x`, `dj` → `j`, `dy` → `j`, `ph` → `f`, `qu` → `k`,
+      `ck` → `k`, `q` → `k` ;
+   2. `c` → `s` devant `e`, `i` ou `y`, sinon `k` ; `gu` → `g` devant `e`, `i`
+      ou `y` ;
+   3. `gh` → `g`, puis supprimer tous les `h` ;
+   4. `ou` → `u`, `w` → `u`, puis `o` → `u` devant `a`, `e`, `i` ou `u` ;
+   5. `ey` ou `ei` en fin de mot → `e`, puis `ai` → `e`, `ei` → `e`, `y` → `i` ;
+   6. supprimer un `n` ou un `m` placé après une voyelle et devant une
+      consonne ; réduire les lettres doublées à une seule.
+4. Accoler les mots, sans espace. Si rien ne reste, la clé ordinaire sans
+   espaces.
+
+Règles retenues sur les données du Bénin : elles rapprochent 104 des 222
+couples « orthographe de la loi / orthographe OpenStreetMap » sans confondre
+deux villages différents d'un même arrondissement, à une exception près
+(Koumagou, Koumaagou). La fusion de `o` et `u` a été écartée : elle confondait
+Sondo et Soundou.
 
 ## Les 6 questions auxquelles répond le moteur
 1. Qu'y a-t-il dans cette zone ? (navigation)
