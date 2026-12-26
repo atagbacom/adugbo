@@ -1,5 +1,24 @@
 # Journal
 
+## 26 décembre 2026 — format 0.2.0 et moteur 0.2.0
+
+Les villages de la loi encore sans position ont `center: null`. Le moteur 0.1.0,
+déjà publié, ne sait pas lire ces données : il attend toujours une position.
+Pour qu'une installation ne casse jamais :
+
+- le format des données passe à **0.2.0**. Une donnée au format X.Y.Z se lit avec
+  le moteur X.Y ou plus récent (spec/FORMAT.md) ;
+- le moteur refuse un format plus récent que lui, avec un message clair
+  (« mettez à jour adugbo ») au lieu d'une erreur de lecture ;
+- le paquet de données exige le bon moteur : `Requires-Dist: atagba-adugbo>=0.2`
+  sur PyPI, `peerDependencies` `@atagba/adugbo-core >=0.2.0` sur npm ;
+- le moteur et les paquets JavaScript passent en 0.2.0. Ordre de publication :
+  `v0.2.0`, puis `donnees-bj-2027.01.0`.
+
+Les README des paquets (PyPI, npm, données) sont maintenant complets par
+eux-mêmes : installation, notions, référence de toutes les fonctions, licence.
+Ils ne renvoient plus vers des fichiers du dépôt.
+
 ## 26 décembre 2026 — la loi fait la liste des villages (données 2027.01.0)
 
 La liste annexée à la loi n° 2013-05 (5 290 villages et quartiers de ville,
