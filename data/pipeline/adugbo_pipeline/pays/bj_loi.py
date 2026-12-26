@@ -110,17 +110,28 @@ def cle_loi(nom: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\bcentre\b", "", t)).strip()
 
 
+# Deux orthographes d'une même prononciation (clé phonétique identique) :
+# « Hinzoumè » / « Hinzounmè ». Sous le nom identique, au-dessus des seuils.
+MEME_PRONONCIATION = 0.96
+
+
 def score(nom: str | tuple[str, ...], unite: dict) -> float:
-    """Ressemblance de 0 à 1 (+ 0,01 si le nom est le même, « Centre » compris).
+    """Ressemblance de 0 à 1 (+ 0,01 si le nom est le même, « Centre » compris ;
+    0,96 au moins pour une même prononciation).
 
     `nom` peut être une suite de variantes ; la meilleure compte.
     """
     from difflib import SequenceMatcher
 
-    from ..texte import cle
+    from ..texte import cle, cle_phonetique
     variantes = (nom,) if isinstance(nom, str) else nom
-    return max(SequenceMatcher(None, cle_loi(v), cle_loi(n)).ratio() + (0.01 if cle(v) == cle(n) else 0)
-               for v in variantes for n in [unite["name"], *unite["aliases"]])
+
+    def un(v: str, n: str) -> float:
+        r = SequenceMatcher(None, cle_loi(v), cle_loi(n)).ratio() + (0.01 if cle(v) == cle(n) else 0)
+        if r < MEME_PRONONCIATION and len(cle_phonetique(v)) >= 4 and cle_phonetique(v) == cle_phonetique(n):
+            r = MEME_PRONONCIATION
+        return r
+    return max(un(v, n) for v in variantes for n in [unite["name"], *unite["aliases"]])
 
 
 def apparier(gauche: list, droite: list[dict], nom, seuil: float = 0.0, bonus=None) -> dict[int, tuple[dict, float]]:
