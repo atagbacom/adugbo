@@ -1,6 +1,6 @@
 {
   "name": "@atagba/adugbo-react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Formulaire d'adresse React <AdugboAddress /> : recherche tolérante aux fautes, listes en cascade jusqu'au village, position GPS, point de repère. Hors ligne.",
   "type": "module",
   "main": "./index.js",
@@ -33,7 +33,7 @@
     "node": ">=20"
   },
   "peerDependencies": {
-    "@atagba/adugbo-core": "^0.1.0",
+    "@atagba/adugbo-core": "^0.2.0",
     "react": ">=18"
   },
   "keywords": [

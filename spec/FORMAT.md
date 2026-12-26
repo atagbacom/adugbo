@@ -11,8 +11,20 @@ Toutes les versions du moteur lisent exactement ces fichiers. Les schémas JSON 
 | `places.json` | hameaux, lieux-dits, agglomérations : pas des niveaux officiels, mais utiles pour la recherche et le GPS | [`place.schema.json`](schemas/place.schema.json) |
 | `boundaries.geojson` | contours jusqu'à l'arrondissement ; propriétés `code`, `level`, `name` | GeoJSON (RFC 7946) |
 | `<pays>.sqlite` | les trois mêmes contenus en SQLite (tables `units`, `places`, `boundaries`, `meta`) | — |
-| `metadata.json` | version des données, date, sources et licences, effectifs par niveau | — |
+| `metadata.json` | version des données, version du format, date, sources et licences, effectifs par niveau | — |
 | `RAPPORT.md` | contrôle qualité : réparations, rattachements incertains, manques | — |
+
+**Version du format.** `metadata.json` donne `format_version` (X.Y.Z). Des
+données de format X.Y.Z se lisent avec un moteur de version X.Y ou plus récente ;
+un moteur plus ancien les refuse avec un message clair. Les paquets de données
+le déclarent (`Requires-Dist: atagba-adugbo>=X.Y`, `peerDependencies`
+`@atagba/adugbo-core >=X.Y.0`) : pip et npm choisissent d'eux-mêmes des données
+compatibles avec le moteur installé.
+
+| Format | Changement |
+|---|---|
+| 0.1.0 | première version (données 2026.12.0) |
+| 0.2.0 | `center` peut valoir `null` pour un village pas encore localisé (données 2027.01.0) |
 
 Le format d'adresse produit par le moteur (`to_json`) et par le formulaire est décrit dans [`address.schema.json`](schemas/address.schema.json).
 

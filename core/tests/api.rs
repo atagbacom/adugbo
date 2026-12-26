@@ -115,3 +115,19 @@ fn erreurs_lisibles() {
     );
     assert!(api::call_json(&mut a, "get", "{pas du json").starts_with("{\"error\":"));
 }
+
+#[test]
+fn format_trop_recent_refuse() {
+    let d = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/zz/");
+    let lire = |f: &str| std::fs::read_to_string(format!("{d}{f}")).unwrap();
+    let mut meta: Value = serde_json::from_str(&lire("metadata.json")).unwrap();
+    meta["format_version"] = "9.0.0".into();
+    let mut a = Adugbo::new();
+    let e = api::call(
+        &mut a,
+        "load_files",
+        &json!({"country": lire("country.json"), "metadata": meta.to_string(), "units": lire("units.json")}),
+    )
+    .unwrap_err();
+    assert!(e.to_string().contains("mettez à jour adugbo"), "{e}");
+}

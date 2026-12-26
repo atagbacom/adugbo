@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "adugbo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "regex-lite",
  "serde",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "adugbo-python"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "adugbo",
  "pyo3",
@@ -23,7 +23,7 @@ dependencies = [
 
 [[package]]
 name = "adugbo-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "adugbo",
 ]
