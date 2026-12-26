@@ -46,7 +46,9 @@ test("GPS", () => {
 
 test("rattachement", () => {
   assert.equal(a.match("Godomey").confidence, "exact");
-  assert.equal(a.match("godomei").confidence, "low");
+  assert.equal(a.match("godomei").confidence, "high"); // même prononciation que Godomey
+  assert.equal(a.match("gidomey").confidence, "low"); // vraie faute de frappe
+  assert.equal(a.phoneticKey("Koara-Tédji"), "kuarateji");
   assert.equal(a.match("Togoudo").ambiguous, true);
   assert.equal(a.normalize("cadjehoun"), "Cadjèhoun");
   assert.deepEqual(a.matchBatch(["godomey", null, "???"]).map((m) => m.best === null), [false, true, true]);

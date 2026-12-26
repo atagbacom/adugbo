@@ -138,6 +138,8 @@ export class Adugbo {
   distance(a: string, b: string): number | null;
 
   normalize(text: string, options?: { level?: number }): string | null;
+  /** Clé phonétique : « Koara-Tédji » et « Kouara Tédji » donnent la même. */
+  phoneticKey(text: string): string;
   match(text: string, options?: Omit<SearchOptions, "limit" | "includeInactive">): Match;
   matchHierarchy(levels: (string | null | undefined)[] | Record<number | string, string | null | undefined>, options?: { country?: string }): HierarchyMatch;
   matchBatch(texts: (string | null | undefined)[], options?: Omit<SearchOptions, "limit" | "includeInactive">): Match[];

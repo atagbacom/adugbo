@@ -295,6 +295,12 @@ impl Moteur {
 
     // ---------------------------------------------------------------- rattachement
 
+    /// Clé phonétique : deux orthographes d'un même nom donnent la même clé.
+    #[staticmethod]
+    fn phonetic_key(text: &str) -> String {
+        adugbo::text::phonetic_key(text)
+    }
+
     #[pyo3(signature = (text, level=None))]
     fn normalize(&self, text: &str, level: Option<u8>) -> Option<String> {
         self.a.normalize(text, level)

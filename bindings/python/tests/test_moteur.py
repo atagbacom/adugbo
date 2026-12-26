@@ -53,7 +53,9 @@ def test_gps(zz):
 def test_rattachement(zz):
     m = zz.match("Godomey")
     assert m["confidence"] == "exact" and m["ambiguous"] is False
-    assert zz.match("godomei")["confidence"] == "low"
+    assert zz.match("godomei")["confidence"] == "high"  # même prononciation que Godomey
+    assert zz.match("gidomey")["confidence"] == "low"   # vraie faute de frappe
+    assert zz.phonetic_key("Koara-Tédji") == zz.phonetic_key("Kouara Tédji") == "kuarateji"
     assert zz.match("Togoudo")["ambiguous"] is True
     assert zz.normalize("cadjehoun") == "Cadjèhoun"
     assert [m["best"] is None for m in zz.match_batch(["godomey", "???"])] == [False, True]

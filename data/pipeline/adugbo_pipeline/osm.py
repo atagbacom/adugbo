@@ -74,3 +74,65 @@ def date_osm(chemin: Path) -> str:
         return lecteur.header().get("osmosis_replication_timestamp") or "inconnue"
     finally:
         lecteur.close()
+
+
+# Lieux marquants qui portent souvent le nom de leur village : « EPP de Bogo-Bogo »,
+# « Marché de Liboussou », « Centre de santé de … ». Les commerces sont écartés :
+# leur nom est rarement celui du lieu.
+REPERES = {
+    "amenity": {"school", "college", "kindergarten", "place_of_worship", "marketplace", "hospital",
+                "clinic", "health_post", "doctors", "townhall", "police", "post_office",
+                "community_centre", "social_facility", "water_point", "drinking_water"},
+    "office": {"government", "cooperative"},
+    "healthcare": None,  # toutes les valeurs
+    "building": {"school", "church", "mosque"},
+}
+
+
+@dataclass
+class RepereOSM:
+    id: str
+    name: str
+    tag: str
+    lon: float
+    lat: float
+
+
+def _repere(tags) -> str | None:
+    for cle, valeurs in REPERES.items():
+        v = tags.get(cle)
+        if v and (valeurs is None or v in valeurs):
+            return f"{cle}={v}"
+    return None
+
+
+class _LecteurReperes(osmium.SimpleHandler):
+    def __init__(self):
+        super().__init__()
+        self.reperes: list[RepereOSM] = []
+
+    def _ajouter(self, o, kind, lon, lat):
+        nom = o.tags.get("name")
+        tag = _repere(o.tags)
+        if nom and tag and "place" not in o.tags:
+            self.reperes.append(RepereOSM(f"{kind}/{o.id}", nom.strip(), tag, lon, lat))
+
+    def node(self, n):
+        self._ajouter(n, "node", n.location.lon, n.location.lat)
+
+    def way(self, w):
+        try:
+            points = [(nd.lon, nd.lat) for nd in w.nodes]
+        except osmium.InvalidLocationError:
+            return
+        if points:
+            self._ajouter(w, "way", sum(p[0] for p in points) / len(points),
+                          sum(p[1] for p in points) / len(points))
+
+
+def lire_reperes(chemin: Path) -> list[RepereOSM]:
+    """Lieux marquants nommés (écoles, marchés, santé, culte, administrations)."""
+    lecteur = _LecteurReperes()
+    lecteur.apply_file(str(chemin), locations=True)
+    lecteur.reperes.sort(key=lambda r: (r.id.split("/")[0], int(r.id.split("/")[1])))
+    return lecteur.reperes

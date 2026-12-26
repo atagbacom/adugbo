@@ -29,6 +29,127 @@ pub fn key(text: &str) -> String {
     out
 }
 
+/// Clé phonétique : deux orthographes d'un même nom béninois donnent la même clé.
+///
+/// Elle part de [`key`] et applique, mot par mot, les règles décrites dans
+/// `spec/FONCTIONS.md` (« Clé phonétique ») : tch/ch → x, dj → j, c/q → k ou s,
+/// h muet, ou/w → u, è/ey/ai → e, y → i, n ou m nasal devant une consonne
+/// ignoré, lettres doublées simplifiées. « Centre » est ignoré, les chiffres
+/// romains deviennent des chiffres, et les mots sont accolés.
+///
+/// ```
+/// use adugbo::text::phonetic_key;
+/// assert_eq!(phonetic_key("Koara-Tédji"), phonetic_key("Kouara Tédji"));
+/// assert_eq!(phonetic_key("Hinzoumè"), phonetic_key("Hinzounmè"));
+/// assert_eq!(phonetic_key("Kandi 1"), phonetic_key("Kandi I"));
+/// assert_ne!(phonetic_key("Péhunco I"), phonetic_key("Péhunco II"));
+/// ```
+pub fn phonetic_key(text: &str) -> String {
+    let k = key(text);
+    let mut out = String::with_capacity(k.len());
+    for mot in k.split(' ') {
+        if mot.is_empty() || mot == "centre" || mot == "center" {
+            continue;
+        }
+        if let Some(n) = romain(mot) {
+            out.push_str(&n.to_string());
+        } else if mot.bytes().all(|b| b.is_ascii_digit()) {
+            out.push_str(mot);
+        } else {
+            out.push_str(&mot_phonetique(mot));
+        }
+    }
+    if out.is_empty() {
+        k.replace(' ', "")
+    } else {
+        out
+    }
+}
+
+const ROMAINS: [&str; 10] = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+
+fn romain(mot: &str) -> Option<usize> {
+    ROMAINS.iter().position(|r| *r == mot).map(|i| i + 1)
+}
+
+fn voyelle(c: u8) -> bool {
+    matches!(c, b'a' | b'e' | b'i' | b'o' | b'u')
+}
+
+/// Un mot de [`key`] (lettres ASCII minuscules et chiffres).
+fn mot_phonetique(mot: &str) -> String {
+    let mut s = mot.to_string();
+    for (de, vers) in [
+        ("tch", "x"),
+        ("ch", "x"),
+        ("dj", "j"),
+        ("dy", "j"),
+        ("ph", "f"),
+        ("qu", "k"),
+        ("ck", "k"),
+        ("q", "k"),
+    ] {
+        s = s.replace(de, vers);
+    }
+    // c → s devant e, i, y ; k ailleurs. gu → g devant e, i, y.
+    let b = s.into_bytes();
+    let mut v = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let suivant = b.get(i + 1).copied();
+        match b[i] {
+            b'c' => v.push(if matches!(suivant, Some(b'e' | b'i' | b'y')) {
+                b's'
+            } else {
+                b'k'
+            }),
+            b'g' if suivant == Some(b'u') && matches!(b.get(i + 2), Some(b'e' | b'i' | b'y')) => {
+                v.push(b'g');
+                i += 1;
+            }
+            c => v.push(c),
+        }
+        i += 1;
+    }
+    let mut s = String::from_utf8(v).unwrap_or_default();
+    s = s.replace("gh", "g").replace('h', "");
+    s = s.replace("ou", "u").replace('w', "u");
+    // o devant une voyelle : « Koara » = « Kwara ».
+    let b = s.into_bytes();
+    let v: Vec<u8> = b
+        .iter()
+        .enumerate()
+        .map(|(i, &c)| {
+            if c == b'o' && b.get(i + 1).is_some_and(|&n| voyelle(n) && n != b'o') {
+                b'u'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let mut s = String::from_utf8(v).unwrap_or_default();
+    if s.ends_with("ey") || s.ends_with("ei") {
+        s.truncate(s.len() - 2);
+        s.push('e');
+    }
+    s = s.replace("ai", "e").replace("ei", "e").replace('y', "i");
+    // n ou m nasal (après une voyelle, devant une consonne) ignoré, puis lettres doublées simplifiées.
+    let b = s.into_bytes();
+    let mut v: Vec<u8> = Vec::with_capacity(b.len());
+    for (i, &c) in b.iter().enumerate() {
+        let nasal = matches!(c, b'n' | b'm')
+            && i > 0
+            && voyelle(b[i - 1])
+            && b.get(i + 1)
+                .is_some_and(|&n| n.is_ascii_lowercase() && !voyelle(n));
+        if nasal || v.last() == Some(&c) {
+            continue;
+        }
+        v.push(c);
+    }
+    String::from_utf8(v).unwrap_or_default()
+}
+
 /// Distance d'édition de Damerau-Levenshtein restreinte (une inversion de deux lettres compte pour une).
 pub fn edit_distance(a: &str, b: &str) -> usize {
     let a: Vec<char> = a.chars().collect();

@@ -13,7 +13,7 @@
 //! Un alias compte un peu moins que le nom officiel (× 0,98). À score égal, le
 //! lieu le plus haut dans la hiérarchie passe devant, puis le plus peuplé.
 
-use crate::text::{edit_distance, key};
+use crate::text::{edit_distance, key, phonetic_key};
 use crate::{Adugbo, Unit};
 
 /// Options de recherche ; `SearchOptions::default()` cherche partout, 10 résultats.
@@ -57,11 +57,18 @@ pub struct Hit<'a> {
 
 pub(crate) struct Entry {
     key: String,
+    /// `text::phonetic_key` du même nom.
+    phonetic: String,
     unit: usize,
     alias: Option<usize>,
 }
 
 const SCORE_FLOU_MAX: f64 = 0.70;
+/// Même prononciation (clé phonétique identique ou début de clé) : sous le nom
+/// exact et le début de nom, au-dessus de toute ressemblance lettre à lettre.
+const POIDS_PHONETIQUE: f64 = 0.86;
+/// Une clé phonétique trop courte ne départage rien (« Zè » → « ze »).
+const PHONETIQUE_MIN: usize = 4;
 const PENALITE_ALIAS: f64 = 0.98;
 
 /// Fautes tolérées selon la longueur de la saisie.
@@ -114,6 +121,21 @@ pub(crate) fn score(saisie: &str, cle: &str) -> Option<(f64, bool)> {
     meilleur.map(|v| (v, false))
 }
 
+/// Score sur les clés phonétiques : identique ou début de clé seulement, pondéré.
+fn score_phonetique(saisie: &str, cle: &str) -> Option<f64> {
+    if cle.is_empty() {
+        return None;
+    }
+    if saisie == cle {
+        return Some(POIDS_PHONETIQUE);
+    }
+    if cle.starts_with(saisie) {
+        let part = saisie.len() as f64 / cle.len() as f64;
+        return Some(POIDS_PHONETIQUE * (0.90 + 0.09 * part));
+    }
+    None
+}
+
 /// Distance de Damerau-Levenshtein restreinte sur des octets, sans allocation pour les noms courts.
 fn distance(a: &[u8], b: &[u8]) -> usize {
     const MAX: usize = 64;
@@ -152,6 +174,7 @@ impl Adugbo {
         for (i, u) in self.units.iter().enumerate() {
             self.search_index.push(Entry {
                 key: key(&u.name),
+                phonetic: phonetic_key(&u.name),
                 unit: i,
                 alias: None,
             });
@@ -160,6 +183,7 @@ impl Adugbo {
                 if !k.is_empty() && k != key(&u.name) {
                     self.search_index.push(Entry {
                         key: k,
+                        phonetic: phonetic_key(a),
                         unit: i,
                         alias: Some(j),
                     });
@@ -197,6 +221,7 @@ impl Adugbo {
     /// ```
     pub fn search(&self, texte: &str, options: &SearchOptions) -> Vec<Hit<'_>> {
         let saisie = key(texte);
+        let saisie_phon = phonetic_key(texte);
         let mut meilleurs: std::collections::HashMap<usize, Hit<'_>> = Default::default();
         for e in &self.search_index {
             let u = &self.units[e.unit];
@@ -206,7 +231,17 @@ impl Adugbo {
             {
                 continue;
             }
-            let Some((mut s, exact)) = score(&saisie, &e.key) else {
+            let ordinaire = score(&saisie, &e.key);
+            // La prononciation compte aussi : « Kwara Tégui » trouve « Koara-Tédji ».
+            let phonetique = (saisie_phon.len() >= PHONETIQUE_MIN)
+                .then(|| score_phonetique(&saisie_phon, &e.phonetic))
+                .flatten();
+            let Some((mut s, exact)) = (match (ordinaire, phonetique) {
+                (Some(o), Some(p)) if p > o.0 => Some((p, false)),
+                (Some(o), _) => Some(o),
+                (None, Some(p)) => Some((p, false)),
+                (None, None) => None,
+            }) else {
                 continue;
             };
             if e.alias.is_some() {

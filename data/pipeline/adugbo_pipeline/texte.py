@@ -61,3 +61,66 @@ def motif_abime(nom: str) -> re.Pattern[str]:
 
 def a_des_accents(texte: str) -> bool:
     return sans_accents(texte) != texte
+
+
+_ROMAINS = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
+_VOYELLES = "aeiou"
+
+
+def cle_phonetique(texte: str) -> str:
+    """Deux orthographes d'un même nom béninois donnent la même clé.
+
+    Même algorithme que `adugbo::text::phonetic_key` (Rust), décrit dans
+    spec/FONCTIONS.md et vérifié par spec/tests/phonetique.json.
+
+    >>> cle_phonetique("Koara-Tédji") == cle_phonetique("Kouara Tédji")
+    True
+    >>> cle_phonetique("Péhunco I") == cle_phonetique("Péhunco II")
+    False
+    """
+    k = cle(texte)
+    sortie = []
+    for mot in k.split(" "):
+        if not mot or mot in ("centre", "center"):
+            continue
+        if mot in _ROMAINS:
+            sortie.append(str(_ROMAINS.index(mot) + 1))
+        elif mot.isdigit():
+            sortie.append(mot)
+        else:
+            sortie.append(_mot_phonetique(mot))
+    return "".join(sortie) or k.replace(" ", "")
+
+
+def _mot_phonetique(mot: str) -> str:
+    s = mot
+    for de, vers in (("tch", "x"), ("ch", "x"), ("dj", "j"), ("dy", "j"),
+                     ("ph", "f"), ("qu", "k"), ("ck", "k"), ("q", "k")):
+        s = s.replace(de, vers)
+    v, i = [], 0
+    while i < len(s):
+        c = s[i]
+        suivant = s[i + 1] if i + 1 < len(s) else ""
+        if c == "c":
+            v.append("s" if suivant in ("e", "i", "y") else "k")
+        elif c == "g" and suivant == "u" and i + 2 < len(s) and s[i + 2] in "eiy":
+            v.append("g")
+            i += 1
+        else:
+            v.append(c)
+        i += 1
+    s = "".join(v).replace("gh", "g").replace("h", "")
+    s = s.replace("ou", "u").replace("w", "u")
+    s = "".join("u" if c == "o" and i + 1 < len(s) and s[i + 1] in _VOYELLES and s[i + 1] != "o" else c
+                for i, c in enumerate(s))
+    if s.endswith(("ey", "ei")):
+        s = s[:-2] + "e"
+    s = s.replace("ai", "e").replace("ei", "e").replace("y", "i")
+    v = []
+    for i, c in enumerate(s):
+        nasal = (c in "nm" and i > 0 and s[i - 1] in _VOYELLES and i + 1 < len(s)
+                 and s[i + 1].isalpha() and s[i + 1] not in _VOYELLES)
+        if nasal or (v and v[-1] == c):
+            continue
+        v.append(c)
+    return "".join(v)

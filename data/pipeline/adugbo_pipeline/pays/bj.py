@@ -21,9 +21,9 @@ from shapely.prepared import prep
 
 from ..geo import Index, centre, distance_m, lire_geojson
 from ..modele import Fabrication, Rapport, unite
-from ..osm import LieuOSM, date_osm, lire_lieux
+from ..osm import LieuOSM, RepereOSM, date_osm, lire_lieux, lire_reperes
 from ..registre import Registre
-from ..texte import a_des_accents, cle, est_abime, motif_abime
+from ..texte import a_des_accents, cle, cle_phonetique, est_abime, motif_abime
 from . import bj_loi
 
 PAYS = "bj"
@@ -213,6 +213,7 @@ def construire(sources: Path, registre: Registre, corrections: Path, config: dic
     villages, places, remplaces_v = _loi_villages(paires, villages_osm, places, contours, noms_communes,
                                                   registre, r)
     remplaces.update(remplaces_v)
+    _positions_par_reperes(villages, lire_reperes(sources / "osm/benin-latest.osm.pbf"), contours, r)
     units.extend(villages)
 
     # Lieux du registre absents de cette fabrication : conservés, inactifs, avec
@@ -747,3 +748,70 @@ def _loi_villages(paires, villages: list[dict], places: list[dict], contours: di
     r.compte("villages_loi_orthographe_voisine", proches)
     r.compte("villages_osm_hors_loi_devenus_lieux_dits", hors_loi)
     return resultat, lieux, remplaces
+
+
+REPERE_MARGE_DEG = 0.005   # environ 550 m autour du contour de l'arrondissement
+REPERES_ECART_M = 3000     # plusieurs repères pour un village : tous à moins de 3 km
+
+
+def _contient(mots: list[str], suite: list[str]) -> bool:
+    n = len(suite)
+    return any(mots[i:i + n] == suite for i in range(len(mots) - n + 1))
+
+
+def _positions_par_reperes(villages: list[dict], reperes: list[RepereOSM], contours: dict, r: Rapport):
+    """Position d'un village de la loi resté sans point, d'après les lieux marquants
+    de son arrondissement qui portent son nom (« EPP de Bogo-Bogo »).
+
+    Un repère va au village dont le nom y figure, le plus long l'emportant
+    (« Kandi-Fô » plutôt que « Kandi ») ; à égalité, il n'est pas utilisé. Le
+    village prend le repère le plus central des siens, s'ils sont tous à moins
+    de 3 km les uns des autres.
+    """
+    from shapely.strtree import STRtree
+
+    points = [Point(x.lon, x.lat) for x in reperes]
+    arbre = STRtree(points)
+    mots_repere = [cle(x.name).split() for x in reperes]
+    phon_repere = [[cle_phonetique(m) for m in mots] for mots in mots_repere]
+    par_arr: dict[str, list[dict]] = defaultdict(list)
+    for v in villages:
+        par_arr[v["parent"]].append(v)
+
+    places_par_village: dict[str, list[int]] = defaultdict(list)
+    for arr, vs in par_arr.items():
+        zone = contours[arr].buffer(REPERE_MARGE_DEG)
+        dedans = prep(zone)
+        noms = {v["code"]: (cle(v["name"]).split(), [cle_phonetique(m) for m in cle(v["name"]).split()]) for v in vs}
+        for i in arbre.query(zone):
+            if not dedans.contains(points[i]):
+                continue
+            candidats = [(len("".join(m)), code) for code, (m, ph) in noms.items()
+                         if len("".join(m)) >= 4 and (_contient(mots_repere[i], m) or _contient(phon_repere[i], ph))]
+            if not candidats:
+                continue
+            candidats.sort(reverse=True)
+            if len(candidats) > 1 and candidats[0][0] == candidats[1][0]:
+                continue
+            places_par_village[candidats[0][1]].append(i)
+
+    places = 0
+    for v in villages:
+        if v["center"] is not None or v["code"] not in places_par_village:
+            continue
+        idx = places_par_village[v["code"]]
+        lon = sorted(reperes[i].lon for i in idx)[len(idx) // 2]
+        lat = sorted(reperes[i].lat for i in idx)[len(idx) // 2]
+        if any(distance_m(lon, lat, reperes[i].lon, reperes[i].lat) > REPERES_ECART_M for i in idx):
+            r.note("Villages : repères à leur nom trop dispersés (position non retenue)",
+                   f"{v['code']} « {v['name']} » : " + ", ".join(f"« {reperes[i].name} »" for i in idx[:4]))
+            continue
+        choisi = min(idx, key=lambda i: distance_m(lon, lat, reperes[i].lon, reperes[i].lat))
+        x = reperes[choisi]
+        v["center"] = [round(x.lon, 6), round(x.lat, 6)]
+        v["sources"] = dict(sorted({**v["sources"], "position": f"osm:{x.id}"}.items()))
+        places += 1
+        r.note("Villages : position d'après un lieu marquant à leur nom (à vérifier)",
+               f"{v['code']} « {v['name']} » ← « {x.name} » ({x.tag}, {x.id})")
+    r.compte("villages_loi_places_par_reperes", places)
+

@@ -30,7 +30,12 @@ fn confiance_et_ambiguite() {
     let m = a.match_name("Godomey", &Default::default());
     assert_eq!(m.confidence, Confidence::Exact);
     assert!(!m.ambiguous);
+    // même prononciation (clé phonétique « godome ») : confiance haute
     let m = a.match_name("godomei", &Default::default());
+    assert_eq!(m.confidence, Confidence::High);
+    assert_eq!(m.best.unwrap().unit.name, "Godomey");
+    // vraie faute de frappe : ressemblance seulement
+    let m = a.match_name("gidomey", &Default::default());
     assert_eq!(m.confidence, Confidence::Low);
     // deux Togoudo : ambigu
     let m = a.match_name("Togoudo", &Default::default());
