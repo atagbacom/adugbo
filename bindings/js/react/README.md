@@ -48,7 +48,7 @@ export function Livraison() {
 | Prop | Rôle |
 |---|---|
 | `value` / `defaultValue` | adresse contrôlée ou de départ |
-| `requiredLevel` | niveau à remplir au minimum (par défaut l'arrondissement au Bénin, car les villages ne sont pas encore tous connus) |
+| `requiredLevel` | niveau à remplir au minimum. Par défaut, le dernier niveau qui a un contour : l'arrondissement au Bénin. Passez `4` pour exiger le village ou le quartier |
 | `fields` | champs libres : `landmark`, `phone`, `street_line`, `access_notes`, `postal_code` |
 | `showSearch`, `showGps` | afficher la recherche, le bouton GPS |
 | `showErrors` | `"touched"` (après passage dans le champ) ou `"always"` (par exemple après un envoi refusé) |
@@ -56,17 +56,39 @@ export function Livraison() {
 | `labels` | remplacer les textes |
 
 Plusieurs formulaires peuvent partager un moteur avec `<AdugboProvider adugbo={…}>`.
-Pour un affichage entièrement à vous, `useAdugboAddress(...)` donne tout l'état
-sans aucun HTML. La logique seule (`@atagba/adugbo-react/etat`) ne dépend pas de
+Pour un affichage entièrement à vous, `useAdugboAddress({ adugbo, country, value,
+defaultValue, onChange, requiredLevel })` donne tout l'état sans aucun HTML. La logique seule (`@atagba/adugbo-react/etat`) ne dépend pas de
 React et sert aussi avec Vue ou Svelte.
 
 ## Bundlers
 
-Vite et webpack 5 trouvent tout seuls le module WebAssembly et les données. Avec
-esbuild, copiez `adugbo.wasm` à côté du script assemblé (voir
-`demo/construire.mjs`).
+Vite, webpack 5 et Parcel trouvent tout seuls le module WebAssembly et les
+données. esbuild ne copie pas les fichiers désignés par
+`new URL(..., import.meta.url)`. Copiez alors `adugbo.wasm` (dans
+`@atagba/adugbo-core`) à côté du script assemblé, et les fichiers de données là
+où vous les servez, puis indiquez leur emplacement :
+
+```js
+import { init, Adugbo } from "@atagba/adugbo-core";
+
+await init("/adugbo.wasm");
+const adugbo = await Adugbo.create({
+  files: {
+    country: "/donnees/bj/country.json",
+    metadata: "/donnees/bj/metadata.json",
+    units: "/donnees/bj/units.json",
+    places: "/donnees/bj/places.json",
+    boundaries: "/donnees/bj/boundaries.geojson",
+  },
+});
+// puis <AdugboAddress adugbo={adugbo} country="bj" />
+```
 
 Accessible : libellés reliés aux champs, liste de résultats au clavier (flèches,
 Entrée, Échap), erreurs annoncées (`role="alert"`, `aria-invalid`).
 
-Code : MIT ou Apache-2.0. Par [Àtagbà](https://github.com/atagbacom).
+## Licence
+
+Code : au choix MIT ou Apache-2.0. Données : ODbL 1.0, avec l'attribution
+donnée par chaque paquet de données (`attribution`). Développé par Àtagbà,
+Porto-Novo, Bénin.

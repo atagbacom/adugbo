@@ -1,6 +1,6 @@
 {
   "name": "@atagba/adugbo-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Moteur Adugbo en WebAssembly : découpage administratif jusqu'au village, recherche tolérante aux fautes, GPS vers lieu, rattachement de noms, adresses. Hors ligne, Node et navigateur.",
   "type": "module",
   "main": "./index.js",

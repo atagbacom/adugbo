@@ -4,7 +4,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 
 *Àdúgbò* : le quartier, le voisinage (yoruba). Un projet open source d'[Àtagbà](https://atagba.com).
 
-> **État : en construction.** Les données du Bénin (version 2026.12.0), le moteur Rust, les paquets Python et JavaScript et le formulaire d'adresse React sont faits et testés, mais pas encore publiés. Django et PHP suivent.
+> **État.** Sur PyPI : `pip install "atagba-adugbo[bj]"`. Le Bénin compte 12 départements, 77 communes et 546 arrondissements, ainsi que les 5 290 villages et quartiers de la loi n° 2013-05. La version 2027.01.0 des données et le moteur 0.2.0 sont prêts à publier. Les paquets npm et le formulaire React sont faits et testés, mais pas encore publiés. Django et PHP suivent.
 
 ## Ce que fournit Adugbo
 
@@ -12,7 +12,7 @@ Le découpage administratif complet, **jusqu'au village et au quartier**, avec l
 - **Un moteur unique, écrit en Rust** : navigation dans la hiérarchie, recherche tolérante aux fautes, passage d'un point GPS au lieu correspondant, rattachement de noms mal écrits, validation d'adresse. Voir [spec/FONCTIONS.md](spec/FONCTIONS.md).
 - **Des paquets pour chaque écosystème** : Python, JavaScript (WebAssembly, utilisable hors ligne), PHP, Django, et un serveur HTTP à installer chez soi.
 
-## Paquets prévus
+## Paquets
 
 | Écosystème | Tout | Moteur seul | Bénin seul |
 |---|---|---|---|

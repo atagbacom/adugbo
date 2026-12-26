@@ -1,6 +1,6 @@
 {
   "name": "@atagba/adugbo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Adugbo complet : le moteur et les données de tous les pays disponibles (Bénin).",
   "type": "module",
   "main": "./index.js",
@@ -23,7 +23,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@atagba/adugbo-core": "^0.1.0",
+    "@atagba/adugbo-core": "^0.2.0",
     "@atagba/adugbo-bj": ">=2026.12.0"
   },
   "license": "MIT OR Apache-2.0",

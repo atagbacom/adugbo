@@ -9,7 +9,9 @@ from pathlib import Path
 from .geo import vers_geojson
 from .modele import Fabrication
 
-VERSION_FORMAT = "0.1.0"
+# Format X.Y.Z : lisible par un moteur de version X.Y ou plus (spec/FORMAT.md).
+# 0.2 : center peut valoir null (village de la loi pas encore localisé).
+VERSION_FORMAT = "0.2.0"
 
 
 def _json(chemin: Path, donnees) -> None:

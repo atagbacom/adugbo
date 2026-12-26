@@ -23,6 +23,7 @@ dynamic = ["version"]
 bj = ["atagba-adugbo-bj>=2026.12"]
 all = ["atagba-adugbo-bj>=2026.12"]
 pandas = ["pandas>=1.5", "openpyxl>=3"]
+geo = ["geopandas>=0.12"]
 
 [project.scripts]
 adugbo = "adugbo.cli:main"

@@ -48,16 +48,49 @@ Author-email: atagba.com@gmail.com
 License: ODbL-1.0
 Classifier: Topic :: Scientific/Engineering :: GIS
 Requires-Python: >=3.10
+Requires-Dist: atagba-adugbo>={moteur}
 Description-Content-Type: text/markdown
 
 # atagba-adugbo-{pays}
 
-Données {nom_pays} pour [atagba-adugbo](https://pypi.org/project/atagba-adugbo/) :
-{comptes}.
+Données {nom_pays} pour le moteur Adugbo (`atagba-adugbo`) : le découpage
+administratif jusqu'au village et au quartier, avec les positions et les
+contours.
 
-S'installe avec `pip install "atagba-adugbo[{pays}]"`.
+**Contenu de la version {version} :** {comptes}.
 
-Licence ODbL 1.0. {attribution}
+## Utilisation
+
+```sh
+pip install "atagba-adugbo[{pays}]"
+```
+
+```python
+from adugbo import Adugbo
+
+a = Adugbo("{pays}")
+[u["name"] for u in a.level("{pays}", 1)]
+```
+
+Le module `adugbo_{pays}` donne aussi :
+- `chemin()` : le dossier des fichiers ({fichiers}) ;
+- `__version__` : la version des données ;
+- `ATTRIBUTION` : le texte à citer.
+
+## Versions
+
+Le numéro de version est celui des données : année, mois, correction. Les
+codes des lieux ne changent jamais d'une version à l'autre. Un lieu supprimé ou
+déplacé garde son code, marqué inactif, avec le code de son remplaçant.
+
+Ces données sont au format {format}. Elles demandent `atagba-adugbo` {moteur}
+ou plus récent.
+
+## Licence
+
+Données sous licence ODbL 1.0. Toute utilisation publique doit citer :
+
+> {attribution}
 """
 
 WHEEL = """Wheel-Version: 1.0
@@ -72,13 +105,20 @@ def _empreinte(contenu: bytes) -> str:
     return f"sha256={h}"
 
 
+def _moteur_minimal(format_version: str) -> str:
+    """Format X.Y.Z : lisible par le moteur X.Y ou plus (spec/FORMAT.md)."""
+    majeur, mineur = format_version.split(".")[:2]
+    return f"{majeur}.{mineur}"
+
+
 def fabriquer(dossier: Path, sortie: Path) -> Path:
     meta = json.loads((dossier / "metadata.json").read_text(encoding="utf-8"))
     pays_json = json.loads((dossier / "country.json").read_text(encoding="utf-8"))
     pays, version = meta["country"], meta["data_version"]
     nom_pays = pays_json.get("name", pays.upper())
     c = meta.get("counts", {})
-    comptes = ", ".join(f"{v} au niveau {k.split('_')[1]}" for k, v in c.items() if k.startswith("niveau_"))
+    libelles = {n["level"]: n["label_plural"].lower() for n in pays_json.get("levels", [])}
+    comptes = ", ".join(f"{c[f'niveau_{n}']} {l}" for n, l in libelles.items() if f"niveau_{n}" in c)
     if "places" in c:
         comptes += f", {c['places']} lieux-dits"
 
@@ -91,7 +131,10 @@ def fabriquer(dossier: Path, sortie: Path) -> Path:
         **{f"{module}/donnees/{f}": (dossier / f).read_bytes() for f in FICHIERS},
         f"{info}/LICENSE-ODbL.txt": (RACINE / "data" / "LICENSE-ODbL.txt").read_bytes(),
         f"{info}/METADATA": METADATA.format(pays=pays, version=version, nom_pays=nom_pays,
-                                            comptes=comptes, attribution=meta["attribution"]).encode(),
+                                            comptes=comptes, attribution=meta["attribution"],
+                                            fichiers=", ".join(f"`{f}`" for f in FICHIERS),
+                                            format=meta["format_version"],
+                                            moteur=_moteur_minimal(meta["format_version"])).encode(),
         f"{info}/WHEEL": WHEEL.encode(),
         f"{info}/top_level.txt": f"{module}\n".encode(),
     }

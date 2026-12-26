@@ -84,6 +84,25 @@ fn parse<T: serde::de::DeserializeOwned>(nom: &str, texte: &str) -> Result<T> {
     serde_json::from_str(texte).map_err(|e| Error::Json(nom.to_string(), e))
 }
 
+/// Format de données le plus récent que ce moteur sait lire (majeur, mineur).
+pub const FORMAT: (u32, u32) = (0, 2);
+
+/// Un fichier de format X.Y.Z se lit avec un moteur de version X.Y ou plus.
+fn verifier_format(version: &str) -> Result<()> {
+    let mut parties = version.split('.').map(|p| p.parse::<u32>());
+    let (Some(Ok(majeur)), Some(Ok(mineur))) = (parties.next(), parties.next()) else {
+        return Err(Error::Data(format!("format_version illisible : {version}")));
+    };
+    if (majeur, mineur) > FORMAT {
+        return Err(Error::Data(format!(
+            "données au format {version}, ce moteur lit jusqu'au format {}.{} : \
+             mettez à jour adugbo ({majeur}.{mineur} ou plus)",
+            FORMAT.0, FORMAT.1
+        )));
+    }
+    Ok(())
+}
+
 fn lire(chemin: &Path) -> Result<String> {
     std::fs::read_to_string(chemin).map_err(|e| Error::Io(chemin.to_path_buf(), e))
 }
@@ -124,6 +143,7 @@ impl Adugbo {
     pub fn load_files(&mut self, f: CountryFiles<'_>) -> Result<()> {
         let schema: CountrySchema = parse("country.json", f.country)?;
         let metadata: Metadata = parse("metadata.json", f.metadata)?;
+        verifier_format(&metadata.format_version)?;
         let units: Vec<Unit> = parse("units.json", f.units)?;
         let places: Vec<Place> = match f.places {
             Some(t) => parse("places.json", t)?,
