@@ -17,8 +17,11 @@ pub struct Unit {
     pub aliases: Vec<String>,
     #[serde(default)]
     pub names: BTreeMap<String, String>,
-    /// [longitude, latitude]
-    pub center: [f64; 2],
+    /// [longitude, latitude]. Absent (`null`) pour un village connu par la loi
+    /// mais pas encore localisé : il reste trouvable par son nom et son parent,
+    /// pas par GPS.
+    #[serde(default)]
+    pub center: Option<[f64; 2]>,
     pub has_boundary: bool,
     pub active: bool,
     pub replaced_by: Option<String>,
@@ -30,11 +33,9 @@ pub struct Unit {
 }
 
 impl Unit {
-    pub fn lon(&self) -> f64 {
-        self.center[0]
-    }
-    pub fn lat(&self) -> f64 {
-        self.center[1]
+    /// (latitude, longitude) du point représentatif, s'il est connu.
+    pub fn lat_lon(&self) -> Option<(f64, f64)> {
+        self.center.map(|[lon, lat]| (lat, lon))
     }
 }
 

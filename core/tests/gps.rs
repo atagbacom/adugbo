@@ -84,3 +84,58 @@ fn contours_et_rectangles() {
     assert_eq!(a.centroid("ZZ0102").unwrap().lon, 1.5);
     assert!(a.bbox("ZZ010101001").is_none());
 }
+
+/// Un village connu par la loi mais pas encore localisé (`center: null`) :
+/// trouvable par son nom et son parent, ignoré par tout ce qui est GPS.
+#[test]
+fn village_sans_position() {
+    let d = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/zz/");
+    let lire = |f: &str| std::fs::read_to_string(format!("{d}{f}")).unwrap();
+    let mut units: serde_json::Value = serde_json::from_str(&lire("units.json")).unwrap();
+    let mut nouveau = units
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["code"] == "ZZ010101001")
+        .unwrap()
+        .clone();
+    nouveau["code"] = "ZZ010101009".into();
+    nouveau["name"] = "Hounsa".into();
+    nouveau["center"] = serde_json::Value::Null;
+    units.as_array_mut().unwrap().push(nouveau);
+    let units = units.to_string();
+    let (country, metadata, places, boundaries) = (
+        lire("country.json"),
+        lire("metadata.json"),
+        lire("places.json"),
+        lire("boundaries.geojson"),
+    );
+    let mut a = Adugbo::new();
+    a.load_files(adugbo::CountryFiles {
+        country: &country,
+        metadata: &metadata,
+        units: &units,
+        places: Some(&places),
+        boundaries: Some(&boundaries),
+    })
+    .unwrap();
+
+    assert_eq!(a.get("ZZ010101009").unwrap().center, None);
+    assert!(a
+        .children("ZZ010101")
+        .iter()
+        .any(|u| u.code == "ZZ010101009"));
+    assert_eq!(a.centroid("ZZ010101009"), None);
+    assert_eq!(a.distance("ZZ010101009", "ZZ010101001"), None);
+    // Même tout près de là où on l'aurait placé, il n'est jamais « le plus proche ».
+    let l = a.locate(0.38, 0.38).unwrap();
+    assert_eq!(l.nearest.unwrap().unit.code, "ZZ010101001");
+    assert!(a
+        .nearest(0.38, 0.38, 4, 10)
+        .iter()
+        .all(|n| n.unit.code != "ZZ010101009"));
+    assert!(a
+        .within_radius(0.38, 0.38, 10_000.0, None)
+        .iter()
+        .all(|n| n.unit.code != "ZZ010101009"));
+}

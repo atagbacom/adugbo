@@ -6,6 +6,8 @@
   "type": "object",
   "required": ["code", "country", "level", "kind", "name", "parent", "aliases", "names", "center", "has_boundary", "active", "replaced_by", "verified", "sources"],
   "additionalProperties": false,
+  "if": { "properties": { "has_boundary": { "const": true } } },
+  "then": { "properties": { "center": { "type": "array" } } },
   "properties": {
     "code": {
       "description": "Code stable. Pays : 2 lettres. Puis 2 chiffres par niveau jusqu'à l'arrondissement, 3 chiffres pour le village ou quartier (BJ, BJ03, BJ0301, BJ030105, BJ030105012).",
@@ -20,8 +22,8 @@
     "aliases": { "description": "Autres orthographes, anciens noms, formes sans accents.", "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
     "names": { "description": "Noms par langue (code ISO 639 : fr, en, yo, fon…).", "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
     "center": {
-      "description": "Point représentatif [longitude, latitude], WGS 84. Toujours à l'intérieur du lieu quand il a un contour.",
-      "type": "array", "prefixItems": [{ "type": "number", "minimum": -180, "maximum": 180 }, { "type": "number", "minimum": -90, "maximum": 90 }],
+      "description": "Point représentatif [longitude, latitude], WGS 84. Toujours à l'intérieur du lieu quand il a un contour. null pour un lieu sans contour connu par un texte officiel mais pas encore localisé : trouvable par son nom et son parent, pas par GPS.",
+      "type": ["array", "null"], "prefixItems": [{ "type": "number", "minimum": -180, "maximum": 180 }, { "type": "number", "minimum": -90, "maximum": 90 }],
       "minItems": 2, "maxItems": 2
     },
     "has_boundary": { "description": "Le contour existe dans boundaries.geojson.", "type": "boolean" },

@@ -35,6 +35,7 @@ BJ030105012        village / quartier  3 chiffres de plus, attribués par Adugbo
 - WGS 84 (EPSG:4326). Ordre **[longitude, latitude]**, comme en GeoJSON.
 - 6 décimales au maximum (environ 10 cm), et 5 dans les contours (environ 1 m).
 - `center` est un point toujours situé **à l'intérieur** du lieu (point de surface), pas le centre géométrique, qui peut tomber en dehors d'une forme irrégulière.
+  Il vaut `null` pour un village ou quartier connu par un texte officiel mais pas encore localisé (aucun point fiable dans les sources). Un tel lieu reste trouvable par son nom et par son parent ; il est ignoré par `locate` (village le plus proche), `nearest`, `within_radius` et `distance`. Un lieu qui a un contour a toujours un point.
 
 ## Noms
 
